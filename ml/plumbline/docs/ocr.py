@@ -90,7 +90,7 @@ class DoctrEngine:
         self.name = f"doctr-{det_arch}-{reco_arch}"
 
     def ocr(self, image: Image.Image) -> OcrResult:  # pragma: no cover - exercised by the local OCR eval
-        import numpy as np
+        import numpy as np  # type: ignore[import-not-found]  # comes with the optional doctr extra
 
         page = np.asarray(image.convert("RGB"))
         result = self._model([page])
