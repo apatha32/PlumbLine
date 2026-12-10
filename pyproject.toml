@@ -1,0 +1,32 @@
+# uv workspace root (virtual: no package of its own).
+[tool.uv.workspace]
+members = ["ml", "workers"]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["plumbline", "app"]
+
+[tool.pyright]
+pythonVersion = "3.12"
+include = ["ml/plumbline", "ml/tests", "workers/app", "workers/tests"]
+typeCheckingMode = "standard"
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["ml/tests", "workers/tests"]
+markers = ["db: needs PLUMBLINE_TEST_DATABASE_URL pointing at a disposable Postgres"]

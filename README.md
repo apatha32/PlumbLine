@@ -44,9 +44,9 @@ builds on that base:
 | --- | --- | --- |
 | [`site/`](site/) | Launch page (Vite, React, Tailwind, GSAP), deployed to GitHub Pages | Shipped |
 | `web/` | Next.js dashboard on Vercel | Planned |
-| `workers/` | FastAPI workers on Railway | Planned |
-| `ml/` | Training scripts, model cards, registry | Planned |
-| `supabase/` | Migrations and seed | Planned |
+| `workers/` | FastAPI API/inference worker for Railway | In progress (M0) |
+| `ml/` | `plumbline` package: data, models, schedule, agent, LLM budget guard | In progress (M0) |
+| `supabase/` | Migrations and seed | In progress (M0) |
 
 ## Phase 2 scope: ML upgrades
 
@@ -73,6 +73,26 @@ Reported against baselines on time-based holdouts, with a project-grouped split 
 | Schedule risk | Slip-probability calibration against realized slips; critical-path RFI recall | Deterministic CPM delay |
 | Linking | Recall@5, MRR, precision@1 | Embedding-only; rules-only |
 | Agent | Citation precision on drafted answers | — |
+
+## Development
+
+Requires [uv](https://docs.astral.sh/uv/) and `psql`.
+
+```bash
+uv sync                                   # Python 3.12 workspace: ml/ (plumbline) + workers/
+cp .env.example .env                      # fill in Supabase and Claude settings
+uv run ruff check . && uv run pyright     # lint + types
+uv run pytest -q                          # unit tests (DB tests skip without a test database)
+
+# DB tests: point at a disposable Postgres whose database name contains "test" (it gets wiped)
+PLUMBLINE_TEST_DATABASE_URL=postgresql://localhost/plumbline_test uv run pytest -q
+
+uv run uvicorn app.main:app --app-dir workers --reload   # API worker on :8000 (/health)
+```
+
+**Claude API spend is capped at $20/month.** Every call goes through `plumbline.llm.GuardedClaude`, which
+reserves the worst-case cost before calling, pauses all calls at 80% until acknowledged, and logs real costs
+to `llm_calls` ([ADR-022](DECISIONS.md#adr-022-reserve-then-settle-budget-guard-for-every-claude-call)).
 
 ## Ground rules
 

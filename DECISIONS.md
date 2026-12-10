@@ -31,6 +31,8 @@ work lands. Until then, any threshold in them is a target we committed to in adv
 | [018](#adr-018-static-grain-tile-instead-of-an-svg-noise-filter) | Static grain tile instead of an SVG noise filter | Accepted | Site |
 | [019](#adr-019-one-accent-colour-with-a-separate-text-shade-for-light-backgrounds) | One accent colour, with a separate text shade for light backgrounds | Accepted | Site |
 | [020](#adr-020-real-and-synthetic-data-are-separate-classes-reported-separately) | Real and synthetic data are separate classes, reported separately | Accepted | Data |
+| [021](#adr-021-m0-foundations-uv-workspace-plain-sql-migrations-ci-against-a-real-postgres) | M0 foundations: uv workspace, plain SQL migrations, CI against a real Postgres | Accepted | Infra |
+| [023](#adr-023-railway-runs-only-the-api-worker-and-the-weekly-job) | Railway runs only the API worker and the weekly job | Accepted | Infra |
 
 ---
 
@@ -798,3 +800,93 @@ real?"
 Real dated RFI logs cover at least three projects and 500 closed RFIs. Then synthetic data drops to a
 pipeline-test fixture and stops being used for training.
 
+---
+
+## ADR-021: M0 foundations: uv workspace, plain SQL migrations, CI against a real Postgres
+**Date:** 2026-12-10   **Status:** Accepted
+**Phase / Area:** Infra
+
+### Context
+Phase 2 spans a shared Python package (`ml/`), a FastAPI worker (`workers/`), database migrations
+(`supabase/`) and, from M6, a Next.js app. Before any data or model code exists, we need:
+- one way to install and lint everything
+- migrations that are proven to apply to an empty database
+- logs that the model-health page and an interviewer can both read
+
+### Decision
+- **Python:** a `uv` workspace at the repo root with two members: `plumbline` (`ml/`), the shared
+  package, and `plumbline-workers` (`workers/`). Python 3.12, `ruff` for lint and format, `pyright`
+  for types, `pytest` for tests. `uv.lock` is committed and CI installs with `--locked`.
+- **Migrations:** plain SQL files in `supabase/migrations/`, named the way the Supabase CLI expects. CI
+  applies them to a fresh `pgvector/pgvector:pg17` database and runs the DB tests on every relevant PR.
+- **Logging:** stdlib `logging` with a small JSON formatter: one object per line, with event name and fields.
+- **Security default:** row-level security is enabled on every table from the first migration, with no
+  policies yet, so browser clients see nothing until M6 adds per-project policies. A test fails if any
+  table lacks RLS.
+- **Scope:** the Next.js app and its `pnpm` workspace are deferred to M6, when there is a UI to build.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| uv workspace + plain SQL migrations (chosen) | One lockfile, fast installs; SQL is what Supabase runs, so nothing is translated | — |
+| Poetry or pip-tools per package | Familiar | Slower, and no first-class workspace; two lockfiles to keep in sync |
+| An ORM migration tool (Alembic, Prisma) | Auto-generated diffs | A second schema language next to Supabase's SQL; RLS policies, SQL functions and pgvector indexes end up hand-written anyway |
+| Testing migrations only with `supabase start` | Closest to production | Needs Docker on every machine and in CI; a plain Postgres with pgvector covers what M0–M5 use |
+| structlog | Richer logging API | An extra dependency for what a 30-line formatter does |
+
+### Why this option wins
+Migrations are the riskiest shared artifact, and they're tested against a real Postgres on every PR. The
+security default (RLS on, no policies) is enforced by a test rather than by memory.
+
+### Trade-offs we accept
+- Local DB tests need a disposable Postgres. The test fixture refuses any database whose name lacks
+  "test", because it drops the schema.
+- Testing on plain Postgres skips Supabase's `auth` schema, so RLS policy tests arrive with M6.
+- pgvector isn't available for the local Homebrew Postgres 16, so vector migrations are first checked in CI.
+
+### Revisit when
+M6 adds auth and RLS policies; their tests need Supabase's `auth.uid()`. At that point, move the DB tests
+to `supabase start` (Docker) in CI.
+
+---
+
+## ADR-023: Railway runs only the API worker and the weekly job
+**Date:** 2026-12-10   **Status:** Accepted
+**Phase / Area:** Infra
+
+### Context
+[ADR-013](#adr-013-fastapi-workers-on-railway-for-heavy-compute) proposed Railway for heavy compute. Decision
+D3 fixes the budget instead: the existing **$5 Railway plan**, with a warning before anything could push
+the bill past about $10/month. OCR of spec books, model training, Monte Carlo batches and eval runs are
+CPU-heavy but **not latency-sensitive**: they run when data or code changes, not when a user clicks.
+
+### Decision
+- **Railway:** only the FastAPI API/inference worker, with sleep or scale-to-zero when idle where the
+  platform offers it, plus the weekly scheduled retrain-and-monitor job.
+- **Locally or in GitHub Actions:** training, OCR batches, Monte Carlo batch precomputation and evals.
+  Their outputs (model artifacts, cached risk runs) are written to Supabase.
+- **Cost check:** before any change adds a Railway service, increases instance size or keeps a service
+  always on, I estimate the monthly cost and ask first if it could pass ~$10.
+
+ADR-013 stays Proposed for the API worker's shape; this ADR narrows where heavy compute runs.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| Railway for API + weekly job; batch elsewhere (chosen) | Fits the $5 plan; batch jobs get free CI minutes or a laptop | — |
+| Everything on Railway (ADR-013 as proposed) | One platform, one deploy | Training and OCR on always-available instances is the fastest way past $10/month |
+| Batch on a GPU or serverless platform (e.g., Modal) | Fast OCR and embedding | A new paid service; needs approval, and CPU throughput isn't measured yet |
+| No Railway: the API on Vercel functions too | No second platform | The Python ML stack and model loading don't fit serverless limits (ADR-013) |
+
+### Why this option wins
+It puts each job where its cost is lowest given its latency needs. Only user-facing inference needs to be
+always reachable, and even that can sleep for a portfolio demo.
+
+### Trade-offs we accept
+- A sleeping worker adds cold-start latency to the first demo request.
+- Batch results depend on CI or the laptop being run, so precomputed outputs can go stale between runs.
+- GitHub Actions minutes are finite; long OCR runs may need to be local.
+
+### Revisit when
+The API worker's measured cost passes $8/month, or the demo's cold start exceeds 10 s. Then propose a
+change with its cost.

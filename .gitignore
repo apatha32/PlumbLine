@@ -10,3 +10,10 @@ data/*
 !data/README.md
 !data/records_requests.md
 !data/manifests/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
