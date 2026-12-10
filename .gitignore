@@ -4,3 +4,9 @@ dist/
 .env
 .env.*
 !.env.example
+
+# Raw and intermediate data stays local; only manifests and docs are committed
+data/*
+!data/README.md
+!data/records_requests.md
+!data/manifests/
