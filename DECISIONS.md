@@ -35,6 +35,7 @@ work lands. Until then, any threshold in them is a target we committed to in adv
 | [022](#adr-022-reserve-then-settle-budget-guard-for-every-claude-call) | Reserve-then-settle budget guard for every Claude call | Accepted | Infra |
 | [023](#adr-023-railway-runs-only-the-api-worker-and-the-weekly-job) | Railway runs only the API worker and the weekly job | Accepted | Infra |
 | [026](#adr-026-postgres-jobs-table-with-skip-locked-as-the-work-queue) | Postgres `jobs` table with SKIP LOCKED as the work queue | Accepted | Infra |
+| [029](#adr-029-pypdfium2-for-pdf-text-and-rendering-not-pymupdf) | pypdfium2 for PDF text and rendering, not PyMuPDF | Accepted | Data |
 
 Numbers 024 (embedding model, M2), 025 (synthetic data generator, M1), 027 (hybrid retrieval, M2) and
 028 (labelling protocol, M1) are reserved in [docs/PHASE2_PLAN.md](docs/PHASE2_PLAN.md) section 7. Each is
@@ -995,3 +996,46 @@ DB tests prove it, including two workers racing for one job. Everything stays in
 ### Revisit when
 Sustained throughput exceeds ~10 jobs/second, or polling cost shows up on the database's CPU.
 
+---
+
+## ADR-029: pypdfium2 for PDF text and rendering, not PyMuPDF
+**Date:** 2026-12-10   **Status:** Accepted
+**Phase / Area:** Data (M1)
+
+### Context
+Ingestion needs three things from a PDF library:
+- the text layer of each page
+- character positions, to find sheet numbers in title blocks
+- page rendering, for OCR
+
+The plan (M1) named PyMuPDF. When we checked licences before adding the dependency, we found PyMuPDF is
+AGPL-3.0 or commercial. The workers that run ingestion are a network service (ADR-013), and an FDE-style
+deployment for a customer would usually need a permissive licence.
+
+### Decision
+Use **pypdfium2** (Apache-2.0 / BSD-3-Clause bindings to Google's PDFium, also permissive) for:
+- text extraction (`get_text_range`)
+- character boxes (`get_charbox`)
+- rendering to images for OCR
+
+The plan's wording is superseded on this point.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| pypdfium2 (chosen) | Permissive licence; PDFium is Chrome's PDF engine; fast; renders and extracts text with character boxes | Lower-level API; fewer layout helpers (no ready-made text blocks with font sizes) |
+| PyMuPDF | Rich layout API (blocks, spans, font sizes); the plan's first choice | AGPL-3.0 or a commercial licence. Network use triggers source-sharing obligations, which would constrain customer deployments |
+| pdfplumber / pdfminer.six | MIT; detailed character and line objects | Slow on 1,000-page books; no rendering, so OCR would need a second library anyway |
+
+### Why this option wins
+It covers all three needs in one permissive dependency. It parsed all 2,764 pages of our four projects,
+and the speed was adequate (segmenting a 1,068-page spec book takes seconds). The one layout signal we
+needed, glyph height for picking sheet numbers, comes from character boxes.
+
+### Trade-offs we accept
+- No font-size or span API: glyph height from `get_charbox` stands in for font size.
+- pyright needs one suppression, because pypdfium2 annotates the render scale as `int`.
+
+### Revisit when
+We need table structure from PDFs (bid tabulations, schedules), which pdfplumber handles better. Or the
+licensing position of PyMuPDF changes.

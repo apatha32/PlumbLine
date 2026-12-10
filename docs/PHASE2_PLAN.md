@@ -133,7 +133,7 @@ on the launch page move as the milestones do.
 
 **M1: Data foundation.**
 - Source hunt and terms check, and `DATA_SOURCES.md`.
-- Ingestion: PyMuPDF text first, OCR fallback for pages with no text layer. The OCR engine is chosen by
+- Ingestion: PDF text layer first (pypdfium2, [ADR-029](../DECISIONS.md#adr-029-pypdfium2-for-pdf-text-and-rendering-not-pymupdf); the plan first named PyMuPDF), OCR fallback for pages with no text layer. The OCR engine is chosen by
   measured character error rate (CER) on about 30 hand-transcribed pages
   ([ADR-015](../DECISIONS.md#adr-015-ocr-engine-chosen-by-measured-error-rate)).
 - Spec segmentation by MasterFormat number, sheet index parsing.

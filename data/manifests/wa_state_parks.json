@@ -1,0 +1,192 @@
+{
+  "source": "wa-state-parks",
+  "publisher": "Washington State Parks and Recreation Commission",
+  "listing_url": "https://parks.wa.gov/about/contact-us/contracting-opportunities/construction-projects",
+  "terms_url": "https://parks.wa.gov/about-us/privacy-policy",
+  "is_synthetic": false,
+  "projects": {
+    "SW-C1124": "Cape Disappointment State Park – Welcome Center Improvements",
+    "EW-C7713": "Sun Lakes-Dry Falls State Park – Visitor Center Renovation",
+    "EW-C6623": "Ginkgo Petrified Forest State Park – Interpretive Center HVAC & Re-roof",
+    "SW-C1831": "Anderson Lake State Park – New Day Use & Trail Development"
+  },
+  "files": [
+    {
+      "project_code": "EW-C6623",
+      "kind": "addendum",
+      "addendum_no": 1,
+      "url": "https://parks.wa.gov/sites/default/files/2026-02/EW-C6623%20Gingko-Interpretive%20Center%20HVAC%20Rennovation%20and%20Re-roof-A1.pdf",
+      "sha256": "cf57d5c3ab2ecdbe5a93025ffbd56293dba09becdff02e53ef10167c0af66482",
+      "bytes": 2918879,
+      "retrieved_at": "2026-12-10"
+    },
+    {
+      "project_code": "EW-C6623",
+      "kind": "bid_result",
+      "url": "https://parks.wa.gov/sites/default/files/2026-03/EW-C6623%20Ginkgo-IC%20HVAC%20%26amp%3B%20Re%E2%80%91Roof-BidTab.pdf",
+      "sha256": "f16f741531de1654f8ca801fc9ba8dd1188e209d8b410601bd24eb883211229e",
+      "bytes": 273549,
+      "retrieved_at": "2026-12-10"
+    },
+    {
+      "project_code": "EW-C6623",
+      "kind": "drawing_set",
+      "url": "https://parks.wa.gov/sites/default/files/2026-01/EW-C6623%20Ginkgo-IC%20HVAC%20%26amp%3B%20Re%E2%80%91Roof-Drwgs.pdf",
+      "sha256": "70427ca3d87c47980d20d01afcee5b5b97ecc91a205233a49bf7ecc05d55811f",
+      "bytes": 16292690,
+      "retrieved_at": "2026-12-10"
+    },
+    {
+      "project_code": "EW-C6623",
+      "kind": "spec_book",
+      "url": "https://parks.wa.gov/sites/default/files/2026-01/EW-C6623%20Ginkgo-IC%20HVAC%20%26amp%3B%20Re%E2%80%91Roof-Specs.pdf",
+      "sha256": "30bd18389a145519aeae2f1e47c7f3d6c83100f4b6651fd3befca4162801c46c",
+      "bytes": 13234579,
+      "retrieved_at": "2026-12-10"
+    },
+    {
+      "project_code": "EW-C7713",
+      "kind": "addendum",
+      "addendum_no": 1,
+      "url": "https://parks.wa.gov/sites/default/files/2026-02/EW-C7713%20Sun%20Lakes-Visitor%20Center%20Renovation-Addendum1.pdf",
+      "sha256": "05479470ccece7222157ea29fb66be0c9ec75cb1d13b9850fe8af9a385b87137",
+      "bytes": 924985,
+      "retrieved_at": "2026-12-10"
+    },
+    {
+      "project_code": "EW-C7713",
+      "kind": "bid_result",
+      "url": "https://parks.wa.gov/sites/default/files/2026-02/EW-C7713%20Sun%20Lakes-Visitor%20Center%20Renovation-BidRecord.pdf",
+      "sha256": "c9ea5e02e05e1aeabe5d1288492ba9acc03203756205b044a12e88986b91efd3",
+      "bytes": 265110,
+      "retrieved_at": "2026-12-10"
+    },
+    {
+      "project_code": "EW-C7713",
+      "kind": "drawing_set",
+      "url": "https://parks.wa.gov/sites/default/files/2026-01/EW-C7713%20Sun%20Lakes-Visitor%20Center%20Renovation-Drwgs.pdf",
+      "sha256": "ad0bf8ef7b1ad45e225d50c9f3d69c22e78c116cba203b23871d22b9e3f1a81d",
+      "bytes": 81490923,
+      "retrieved_at": "2026-12-10"
+    },
+    {
+      "project_code": "EW-C7713",
+      "kind": "spec_book",
+      "url": "https://parks.wa.gov/sites/default/files/2026-01/EW-C7713%20Sun%20Lakes-Visitor%20Center%20Renovation-Specs.pdf",
+      "sha256": "8506eb67d7540c8309ab1a85d9c0d625c48a3c128268359915ebc10b9f18dbff",
+      "bytes": 86706027,
+      "retrieved_at": "2026-12-10"
+    },
+    {
+      "project_code": "SW-C1124",
+      "kind": "addendum",
+      "addendum_no": 1,
+      "url": "https://parks.wa.gov/sites/default/files/2025-07/SW-C1124%20Cape%20D-Welcome%20Center%20Imprv-Addendum1.pdf",
+      "sha256": "c914e7b94b1e7c50913b696fb8156a9e422a47d5a3ad96aedd125d61c353d406",
+      "bytes": 470961,
+      "retrieved_at": "2026-12-10"
+    },
+    {
+      "project_code": "SW-C1124",
+      "kind": "addendum",
+      "addendum_no": 2,
+      "url": "https://parks.wa.gov/sites/default/files/2025-08/SW-C1124%20Cape%20D-Welcome%20Center%20Imprf-Addendum2.pdf",
+      "sha256": "612e8465aacd65395ae789e10d43570539fb8341379ceee2ed7a007c9eed1718",
+      "bytes": 258026,
+      "retrieved_at": "2026-12-10"
+    },
+    {
+      "project_code": "SW-C1124",
+      "kind": "addendum",
+      "addendum_no": 3,
+      "url": "https://parks.wa.gov/sites/default/files/2025-08/SW-C1124%20Cape%20D-Welcome%20Center%20Imprv-Addendum3.pdf",
+      "sha256": "9141abcedaa6b2c8f42aa021c1e0c04c6220aeb67d1cc6aee00b08172e4a1456",
+      "bytes": 8400886,
+      "retrieved_at": "2026-12-10"
+    },
+    {
+      "project_code": "SW-C1124",
+      "kind": "addendum",
+      "addendum_no": 4,
+      "url": "https://parks.wa.gov/sites/default/files/2025-09/SW-C1124%20Cape%20D-Welcome%20Center%20Imprv-Addendum4.pdf",
+      "sha256": "f68d0df0bf27d9f42a6cc29a92d768e7746c2e0c86e140d15f3206ae1c0e21f0",
+      "bytes": 11381616,
+      "retrieved_at": "2026-12-10"
+    },
+    {
+      "project_code": "SW-C1124",
+      "kind": "bid_result",
+      "url": "https://parks.wa.gov/sites/default/files/2025-09/SW-C1124%20Cape%20D-Welcome%20Center%20Imprv-BidRecord.pdf",
+      "sha256": "c6a07af8ae0ec97abcf23f5d1720cddbe463998310cf3425f35e9ab9d01cac17",
+      "bytes": 269453,
+      "retrieved_at": "2026-12-10"
+    },
+    {
+      "project_code": "SW-C1124",
+      "kind": "drawing_set",
+      "url": "https://parks.wa.gov/sites/default/files/2025-07/SW-C1124%20Cape%20D-Welcome%20Center%20Imprv-Dwgs.pdf",
+      "sha256": "fac81c8a77fbeec672148af4f305b5ce7f4b486e6ad090cff8ea46df8bf36574",
+      "bytes": 54588183,
+      "retrieved_at": "2026-12-10"
+    },
+    {
+      "project_code": "SW-C1124",
+      "kind": "spec_book",
+      "url": "https://parks.wa.gov/sites/default/files/2025-07/SW-C1124%20Dape%20D-Welcome%20Center%20Imprv-Specs_0.pdf",
+      "sha256": "099038bec570417f3c2b22e3c93bb9cd7555c4380c1e7142718941e7dcbd6ec2",
+      "bytes": 24968578,
+      "retrieved_at": "2026-12-10"
+    },
+    {
+      "project_code": "SW-C1831",
+      "kind": "addendum",
+      "addendum_no": 1,
+      "url": "https://parks.wa.gov/sites/default/files/2026-05/SW-C1831%20Anderson%20Lake%20New%20Day%20Use%20%26amp%3B%20Trail%20Dev-Addenda%201.pdf",
+      "sha256": "796dd490bf31a081fb91bc4083c371399c875dc77b97a367ec044f1f77727e44",
+      "bytes": 1506100,
+      "retrieved_at": "2026-12-10"
+    },
+    {
+      "project_code": "SW-C1831",
+      "kind": "addendum",
+      "addendum_no": 2,
+      "url": "https://parks.wa.gov/sites/default/files/2026-05/SW-C1831%20Anderson%20Lake%20New%20Day%20Use%20%26amp%3B%20Trail%20Dev-Addenda%202.pdf",
+      "sha256": "b39362e747f7201f904e70de5e76b499d01c349b8090035f0920500d8caf2412",
+      "bytes": 928252,
+      "retrieved_at": "2026-12-10"
+    },
+    {
+      "project_code": "SW-C1831",
+      "kind": "bid_result",
+      "url": "https://parks.wa.gov/sites/default/files/2026-05/SW-C1831%20Anderson%20Lake%20New%20Day%20Use%20%26amp%3B%20Trail%20Dev-BidSummarySchedules.pdf",
+      "sha256": "3b58b6683dad19fb8bc6acbfc10a53655f40b8412a7ea35faea44ff1d57ec675",
+      "bytes": 208014,
+      "retrieved_at": "2026-12-10"
+    },
+    {
+      "project_code": "SW-C1831",
+      "kind": "drawing_set",
+      "url": "https://parks.wa.gov/sites/default/files/2026-04/SW-C1831%20Anderson%20Lake%20New%20Day%20Use%20%26amp%3B%20Trail%20Dev-Drwgs.pdf",
+      "sha256": "0f046aa8de47961588978f9eda70eb729cf65fa6542d40e8fc43bfcdf606eb9a",
+      "bytes": 19400657,
+      "retrieved_at": "2026-12-10",
+      "sheet_prefixes": {
+        "GE": "general",
+        "RD": "civil",
+        "TRL": "civil",
+        "SWR": "civil",
+        "TR": "structural",
+        "DT": "general"
+      },
+      "sheet_prefixes_source": "Sheet index on drawing page 2: GE general, RD road, TRL trail, SWR stormwater, TR boardwalk, DT details"
+    },
+    {
+      "project_code": "SW-C1831",
+      "kind": "spec_book",
+      "url": "https://parks.wa.gov/sites/default/files/2026-04/SW-C1831%20Anderson%20Lake%20New%20Day%20Use%20%26amp%3B%20Trail%20Dev-Specs.pdf",
+      "sha256": "9c0ec8faa0566f817aa32752bb848c7bc9a45906a172ef188f756afff490bcdc",
+      "bytes": 5738319,
+      "retrieved_at": "2026-12-10"
+    }
+  ]
+}
