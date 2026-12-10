@@ -1,0 +1,82 @@
+{
+  "_about": "Milestone status for the build dashboard and the launch page's build log. Edit at the end of each milestone, then run `uv run python -m plumbline.report export` (docs/PHASE2_PLAN.md section 4). Status: done | in_progress | planned. A milestone is done only when its exit check passed and the evidence is linked.",
+  "milestones": [
+    {
+      "id": "M0",
+      "title": "Foundations",
+      "summary": "uv workspace, plain SQL migrations, CI against a real Postgres, the Claude budget guard and the job queue.",
+      "exit": "CI is green on an empty pipeline; migrations apply cleanly to a fresh database.",
+      "status": "done",
+      "evidence": [
+        { "label": "CI run 48624937248 (green, Postgres 17)", "href": "https://github.com/apatha32/PlumbLine/actions/runs/48624937248" }
+      ],
+      "adrs": ["021", "022", "023", "026"]
+    },
+    {
+      "id": "M1",
+      "title": "Data foundation",
+      "summary": "Four public bid packages ingested: text layer first, OCR chosen by measured error rate, spec sections, drawing sheets, bidder Q&A, cleaning, and synthetic RFI logs.",
+      "exit": "A cleaned dataset plus a data-quality report with before/after counts and the issues found, split real vs. synthetic.",
+      "status": "done",
+      "evidence": [
+        { "label": "Data-quality report (M1)", "href": "https://github.com/apatha32/PlumbLine/blob/main/docs/data_quality/M1.md" },
+        { "label": "OCR evaluation results", "href": "https://github.com/apatha32/PlumbLine/blob/main/evals/ocr/results.json" }
+      ],
+      "adrs": ["015", "025", "028", "029"]
+    },
+    {
+      "id": "M2",
+      "title": "Knowledge base",
+      "summary": "Chunks by spec section and drawing sheet in pgvector with provenance; hybrid retrieval with reciprocal-rank fusion.",
+      "exit": "recall@5 and MRR on at least 100 labelled real questions, against vector-only and BM25-only baselines.",
+      "status": "planned",
+      "evidence": [],
+      "adrs": ["012", "024", "027"]
+    },
+    {
+      "id": "M3",
+      "title": "Core models",
+      "summary": "Conformal trade router, survival models for time-to-close, calibrated change-order risk.",
+      "exit": "Every model beats its baseline on the time-based holdout, with metrics and model cards in the registry.",
+      "status": "planned",
+      "evidence": [],
+      "adrs": ["007", "008", "011", "016", "017"]
+    },
+    {
+      "id": "M4",
+      "title": "Schedule layer",
+      "summary": "XER / MS Project parsing, critical path, a learned RFI-to-activity matcher and the Monte Carlo engine.",
+      "exit": "Matcher recall@5, MRR and precision@1 against two baselines; 2,000 activities x 5,000 runs in under 10 s, checked in CI.",
+      "status": "planned",
+      "evidence": [],
+      "adrs": ["009", "010"]
+    },
+    {
+      "id": "M5",
+      "title": "Agent",
+      "summary": "Retrieve, predict, draft, check citations, then stop for human approval; the weekly PM brief.",
+      "exit": "Citation precision measured on a frozen set; no uncited claim reaches the approval step (tested).",
+      "status": "planned",
+      "evidence": [],
+      "adrs": ["014"]
+    },
+    {
+      "id": "M6",
+      "title": "App",
+      "summary": "Next.js on Vercel: RFI inbox, cited draft review, schedule-risk strip, weekly brief, model health.",
+      "exit": "A Playwright test runs upload, route, draft, approve and risk view on the demo project.",
+      "status": "planned",
+      "evidence": [],
+      "adrs": ["013"]
+    },
+    {
+      "id": "M7",
+      "title": "Production ML loop",
+      "summary": "Feedback capture, weekly retraining with promotion gates, drift and coverage monitoring, evals in CI.",
+      "exit": "One full retrain, evaluate and promote cycle, demonstrated and recorded.",
+      "status": "planned",
+      "evidence": [],
+      "adrs": ["017"]
+    }
+  ]
+}

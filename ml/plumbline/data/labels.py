@@ -28,6 +28,8 @@ LABEL_DIR = ROOT / "data" / "labels"
 BLIND = LABEL_DIR / "overlap_blind.csv"
 PRELABELS = LABEL_DIR / "prelabels_claude.csv"
 SEAL = ROOT / "evals" / "labels" / "prelabels_claude.sha256"
+STATUS = ROOT / "evals" / "labels" / "status.json"  # counts only; committed, read by the dashboard
+AGREEMENT = ROOT / "evals" / "labels" / "agreement.json"
 
 CONTEXT_COLUMNS = ["item_id", "project", "addendum", "question", "answer"]
 LABEL_COLUMNS = ["division", "primary", "related", "unsure", "notes"]
@@ -186,9 +188,19 @@ def agreement(human: dict[str, dict], claude: dict[str, dict]) -> Agreement:
     )
 
 
+def status(blind: Path = BLIND) -> dict:
+    """How far the human is through the blind overlap file. Counts only, no item text."""
+    rows = read_csv(blind) if blind.exists() else {}
+    return {
+        "overlap_items": len(rows),
+        "overlap_labelled": sum(1 for r in rows.values() if DIVISION.match(r["division"].strip())),
+        "prelabels_sealed": SEAL.exists(),
+    }
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="python -m plumbline.data.labels")
-    ap.add_argument("command", choices=["export", "seal", "verify", "agreement"])
+    ap.add_argument("command", choices=["export", "seal", "verify", "status", "agreement"])
     args = ap.parse_args(argv)
     if args.command == "export":
         with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:  # type: ignore[arg-type]
@@ -201,11 +213,16 @@ def main(argv: list[str] | None = None) -> None:
         ok = verify()
         print("pre-labels match the seal" if ok else "pre-labels DO NOT match the seal")
         sys.exit(0 if ok else 1)
+    elif args.command == "status":
+        result = status()
+        STATUS.write_text(json.dumps(result, indent=2) + "\n")
+        print(json.dumps(result))
     else:
         if not verify():
             sys.exit("pre-labels do not match the committed seal; agreement would not be blind")
-        result = agreement(read_csv(BLIND), read_csv(PRELABELS))
-        print(json.dumps(asdict(result), indent=2))
+        result = asdict(agreement(read_csv(BLIND), read_csv(PRELABELS)))
+        AGREEMENT.write_text(json.dumps(result, indent=2) + "\n")
+        print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

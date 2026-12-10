@@ -92,3 +92,12 @@ def test_seal_detects_any_change(tmp_path: Path):
     assert verify(pre, sealed)
     write_csv(pre, [row("P/A1-Q1", "04", "03 30 00")])
     assert not verify(pre, sealed)
+
+
+def test_status_counts_only_rows_with_a_division(tmp_path: Path):
+    from plumbline.data.labels import status
+
+    blind = tmp_path / "blind.csv"
+    write_csv(blind, [row("P/A1-Q1", "03", ""), row("P/A1-Q2", "", ""), row("P/A1-Q3", "x", "")])
+    assert status(blind)["overlap_items"] == 3
+    assert status(blind)["overlap_labelled"] == 1

@@ -1,0 +1,91 @@
+{
+  "_about": "Every metric the plan commits to (plumbline-addendum-ml-upgrades.md, docs/PHASE2_PLAN.md), with its baseline and the milestone that measures it. `results` names a committed results file once a run exists; until then it is null and the dashboard says 'Not yet measured'. Never put a number here by hand.",
+  "metrics": [
+    {
+      "id": "ocr",
+      "name": "OCR word F1 and character error rate",
+      "compare": "Tesseract vs. docTR, on 28 real pages with simulated scan damage and 4 real scans",
+      "milestone": "M1",
+      "results": "evals/ocr/results.json"
+    },
+    {
+      "id": "retrieval",
+      "name": "Retrieval recall@5 and MRR",
+      "compare": "hybrid vs. vector-only and BM25-only, on 100+ real questions",
+      "milestone": "M2",
+      "results": null
+    },
+    {
+      "id": "routing",
+      "name": "Routing accuracy / macro-F1",
+      "compare": "vs. a zero-shot LLM baseline",
+      "milestone": "M3",
+      "results": null
+    },
+    {
+      "id": "conformal",
+      "name": "Conformal coverage",
+      "compare": "router prediction sets vs. a raw-softmax threshold, on holdout",
+      "target": "90% ± 2 pts",
+      "milestone": "M3",
+      "results": null
+    },
+    {
+      "id": "cindex",
+      "name": "Time-to-close C-index",
+      "compare": "vs. Kaplan–Meier by trade",
+      "milestone": "M3",
+      "results": null
+    },
+    {
+      "id": "ibs",
+      "name": "Integrated Brier score",
+      "compare": "time-to-close curves vs. Kaplan–Meier; lower is better",
+      "milestone": "M3",
+      "results": null
+    },
+    {
+      "id": "co_ece",
+      "name": "Change-order risk calibration (ECE)",
+      "compare": "calibrated probabilities vs. raw scores",
+      "milestone": "M3",
+      "results": null
+    },
+    {
+      "id": "matcher",
+      "name": "Matcher recall@5, MRR and precision@1",
+      "compare": "RFI→activity, vs. embedding-only and rules-only",
+      "milestone": "M4",
+      "results": null
+    },
+    {
+      "id": "slip_ece",
+      "name": "Slip-probability calibration (ECE)",
+      "compare": "Monte Carlo odds vs. realized slips",
+      "milestone": "M4",
+      "results": null
+    },
+    {
+      "id": "cp_recall",
+      "name": "Critical-path RFI recall",
+      "compare": "on RFIs that block critical activities",
+      "milestone": "M4",
+      "results": null
+    },
+    {
+      "id": "mc_runtime",
+      "name": "Simulation runtime",
+      "compare": "2,000 activities × 5,000 runs, checked in CI",
+      "target": "< 10 s",
+      "milestone": "M4",
+      "results": null
+    },
+    {
+      "id": "citation",
+      "name": "Citation precision",
+      "compare": "on drafted answers; uncited claims never reach approval",
+      "milestone": "M5",
+      "results": null
+    }
+  ]
+}

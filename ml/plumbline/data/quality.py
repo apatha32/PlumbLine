@@ -18,7 +18,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from plumbline.data.clean import addendum_date, fingerprint
-from plumbline.docs.specs import table_of_contents
+from plumbline.docs.specs import TOC_LINE, is_toc_page, normalize_number, table_of_contents
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "docs" / "data_quality" / "M1.md"
@@ -32,6 +32,23 @@ def _code(name: str) -> str:
     return name.split(" ", 1)[0]
 
 
+def toc_pages(pages: list[tuple[int, str]], max_pages: int = 40) -> dict[str, int]:
+    """Section number -> the contents page that lists it (first listing wins)."""
+    where: dict[str, int] = {}
+    for page_no, text in pages[:max_pages]:
+        if not is_toc_page(text):
+            continue
+        for line in text.replace("\r", "\n").split("\n"):
+            if (m := TOC_LINE.match(line)) and (number := normalize_number(m.group("num"))):
+                where.setdefault(number, page_no)
+    return where
+
+
+def issue(kind: str, project: str, document: str, page: str | int | None, detail: str) -> dict:
+    """One problem found in a real document (or in our reading of it), for the public issue list."""
+    return {"type": kind, "project": project, "document": document, "page": page, "detail": detail}
+
+
 def _q(conn: psycopg.Connection, sql: str, *args) -> list[dict]:
     return conn.execute(sql, args).fetchall()  # type: ignore[return-value]  # dict_row connection
 
@@ -42,6 +59,7 @@ def real_report(conn: psycopg.Connection) -> dict:
         r["id"]: _code(r["name"]) for r in _q(conn, "select id, name from projects where not is_synthetic")
     }
     per: dict[str, dict] = {code: {} for code in sorted(projects.values())}
+    issues: list[dict] = []
 
     for r in _q(
         conn,
@@ -76,7 +94,8 @@ def real_report(conn: psycopg.Connection) -> dict:
     # Spec segmentation against each book's own contents pages
     for doc in _q(
         conn,
-        "select id, project_id from documents where kind = 'spec_book' and not is_synthetic order by title",
+        """select id, project_id, title from documents
+            where kind = 'spec_book' and not is_synthetic order by title""",
     ):
         pages = [
             (r["page_no"], r["text"])
@@ -85,6 +104,8 @@ def real_report(conn: psycopg.Connection) -> dict:
             )
         ]
         toc = table_of_contents(pages)
+        listed_on = toc_pages(pages)
+        code = projects[doc["project_id"]]
         sections = _q(
             conn,
             """select csi_number, title, page_start, page_end, in_toc, toc_pages, issues
@@ -113,6 +134,44 @@ def real_report(conn: psycopg.Connection) -> dict:
         ]
         if not toc:
             detail["note"] = "no contents page found; sections come from page headers only"
+            issues.append(issue("No contents page", code, doc["title"], None, detail["note"]))
+        for number in sorted(set(toc) - found):
+            title = toc[number].title
+            issues.append(
+                issue(
+                    "Listed in contents, missing from book",
+                    code,
+                    doc["title"],
+                    listed_on.get(number),
+                    f"{number} {title}".strip(),
+                )
+            )
+        for x in sections:
+            if toc and x["csi_number"] not in toc:
+                issues.append(
+                    issue(
+                        "In book, not in contents",
+                        code,
+                        doc["title"],
+                        x["page_start"],
+                        f"{x['csi_number']} {x['title'] or ''}".strip(),
+                    )
+                )
+            for text in x["issues"]:
+                pages_ = (
+                    f"{x['page_start']}-{x['page_end']}"
+                    if x["page_end"] > x["page_start"]
+                    else x["page_start"]
+                )
+                issues.append(
+                    issue(
+                        "Header disagrees with heading",
+                        code,
+                        doc["title"],
+                        pages_,
+                        f"{x['csi_number']}: {text}",
+                    )
+                )
 
     # Drawing sheets
     for r in _q(
@@ -139,6 +198,10 @@ def real_report(conn: psycopg.Connection) -> dict:
         a["questions"] += doc["questions"]
         a["with_questions"] += doc["questions"] > 0
         issued = addendum_date(doc["first_page"] or "")
+        if issued.note:
+            issues.append(
+                issue("Addendum date repaired", projects[doc["project_id"]], doc["title"], 1, issued.note)
+            )
         a["dates"].append(
             {
                 "addendum": doc["addendum_no"],
@@ -150,8 +213,10 @@ def real_report(conn: psycopg.Connection) -> dict:
     # References in bid questions
     for r in _q(
         conn,
-        """select r.project_id, f.ref_text, f.resolved, (f.spec_section_id is not null) as is_spec
-             from rfi_references f join rfis r on r.id = f.rfi_id where not r.is_synthetic""",
+        """select r.project_id, r.number, r.source_page, d.title, f.ref_text, f.resolved
+             from rfi_references f join rfis r on r.id = f.rfi_id
+             left join documents d on d.id = r.source_document_id
+            where not r.is_synthetic order by d.title, r.number""",
     ):
         ref = per[projects[r["project_id"]]].setdefault(
             "references", {"total": 0, "resolved": 0, "unresolved": []}
@@ -161,6 +226,15 @@ def real_report(conn: psycopg.Connection) -> dict:
             ref["resolved"] += 1
         else:
             ref["unresolved"].append(r["ref_text"])
+            issues.append(
+                issue(
+                    "Reference to a section or sheet not in the documents",
+                    projects[r["project_id"]],
+                    r["title"] or "",
+                    r["source_page"],
+                    f"{r['number']} cites {r['ref_text']}, which is not in this project's documents",
+                )
+            )
 
     # Identical page text in more than one document (attached spec sections, re-issued sheets)
     groups: dict[str, set[tuple[str, str, str]]] = defaultdict(set)
@@ -193,7 +267,7 @@ def real_report(conn: psycopg.Connection) -> dict:
     for p in per.values():
         if "spec" in p:
             p["spec"] = dict(p["spec"])
-    return {"projects": per, "totals": dict(totals), "duplicates": duplicates}
+    return {"projects": per, "totals": dict(totals), "duplicates": duplicates, "issues": issues}
 
 
 # Synthetic ---------------------------------------------------------------------------------------------
@@ -478,7 +552,8 @@ def main(argv: list[str] | None = None) -> None:
     with connect() as conn:
         real = real_report(conn)
         synth = synthetic_report(conn, round_trip)
-        markdown = render(real, synth, datetime.now(UTC).date().isoformat())
+        generated = datetime.now(UTC).date().isoformat()
+        markdown = render(real, synth, generated)
         if not args.no_db_write:
             for data_class, report in (("real", real), ("synthetic", synth)):
                 conn.execute(
@@ -488,7 +563,13 @@ def main(argv: list[str] | None = None) -> None:
                 )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(markdown)
-    print(f"wrote {args.out.relative_to(ROOT)}")
+    # The same numbers as JSON, committed next to the markdown: the dashboard export reads this,
+    # so CI can rebuild the public snapshots without the database or the raw PDFs.
+    payload = {"scope": "wa-state-parks", "generated": generated, "real": real, "synthetic": synth}
+    args.out.with_suffix(".json").write_text(
+        json.dumps(payload, indent=2, sort_keys=True, default=str) + "\n"
+    )
+    print(f"wrote {args.out.relative_to(ROOT)} and {args.out.with_suffix('.json').name}")
 
 
 if __name__ == "__main__":

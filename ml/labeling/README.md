@@ -112,5 +112,6 @@ Commands:
 ```bash
 uv run python -m plumbline.data.labels export        # writes the blind file
 uv run python -m plumbline.data.labels verify        # checks the pre-labels still match the seal
+uv run python -m plumbline.data.labels status        # progress counts for the build dashboard
 uv run python -m plumbline.data.labels agreement     # kappa and overlap, after you finish
 ```

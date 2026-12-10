@@ -1,0 +1,15 @@
+{
+  "scope": "text layer of every page in wa_state_parks.json (2962 pages); OCR'd pages excluded",
+  "old_pattern": "(?<!\\d)(?:\\+?1[\\s.-]?)?\\(?\\d{3}\\)?[\\s.-]?\\d{3}[\\s.-]\\d{4}(?!\\d)",
+  "new_pattern": "(?<![\\d.])(?:\\+?1[\\s.-]?)?(?:\\(\\d{3}\\)\\s?|\\d{3}[.-])\\d{3}[.-]\\d{4}(?!\\d)",
+  "old_pattern_matches": 463,
+  "new_pattern_matches": 350,
+  "dropped": 113,
+  "dropped_by_kind": {
+    "other digit run": 4,
+    "station label": 1,
+    "survey coordinate": 108
+  },
+  "added": 0,
+  "review": "Every dropped match was read in context on 2026-12-10 (by Claude): none was a phone number. Every phone number the old pattern caught is still caught."
+}

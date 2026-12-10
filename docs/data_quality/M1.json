@@ -1,0 +1,652 @@
+{
+  "generated": "2026-12-10",
+  "real": {
+    "duplicates": {
+      "across_projects": 75,
+      "addendum_and_spec_book": 21,
+      "only_in_spec_books": 56,
+      "page_texts_in_more_than_one_document": 77
+    },
+    "issues": [
+      {
+        "detail": "no contents page found; sections come from page headers only",
+        "document": "EW-C6623 Ginkgo-IC HVAC & Re\u2011Roof-Specs",
+        "page": null,
+        "project": "EW-C6623",
+        "type": "No contents page"
+      },
+      {
+        "detail": "01 30 00 Submittal Procedures",
+        "document": "EW-C7713 Sun Lakes-Visitor Center Renovation-Specs",
+        "page": 3,
+        "project": "EW-C7713",
+        "type": "Listed in contents, missing from book"
+      },
+      {
+        "detail": "23 05 53 Identification for HVAC Piping and Equipment",
+        "document": "EW-C7713 Sun Lakes-Visitor Center Renovation-Specs",
+        "page": 5,
+        "project": "EW-C7713",
+        "type": "Listed in contents, missing from book"
+      },
+      {
+        "detail": "01 33 00 SUBMITTAL PROCEDURES",
+        "document": "EW-C7713 Sun Lakes-Visitor Center Renovation-Specs",
+        "page": 384,
+        "project": "EW-C7713",
+        "type": "In book, not in contents"
+      },
+      {
+        "detail": "01 41 00 REGULATORY REQUIREMENTS",
+        "document": "EW-C7713 Sun Lakes-Visitor Center Renovation-Specs",
+        "page": 409,
+        "project": "EW-C7713",
+        "type": "In book, not in contents"
+      },
+      {
+        "detail": "08 00 00 DOOR SCHEDULE",
+        "document": "EW-C7713 Sun Lakes-Visitor Center Renovation-Specs",
+        "page": 660,
+        "project": "EW-C7713",
+        "type": "In book, not in contents"
+      },
+      {
+        "detail": "23 05 93: running head says 22 05 93; heading and contents say 23 05 93",
+        "document": "EW-C7713 Sun Lakes-Visitor Center Renovation-Specs",
+        "page": "857-868",
+        "project": "EW-C7713",
+        "type": "Header disagrees with heading"
+      },
+      {
+        "detail": "26 51 00 Lighting",
+        "document": "SW-C1124 Dape D-Welcome Center Imprv-Specs_0",
+        "page": 9,
+        "project": "SW-C1124",
+        "type": "Listed in contents, missing from book"
+      },
+      {
+        "detail": "31 11 00 Site Clearing",
+        "document": "SW-C1831 Anderson Lake New Day Use & Trail Dev-Specs",
+        "page": 4,
+        "project": "SW-C1831",
+        "type": "Listed in contents, missing from book"
+      },
+      {
+        "detail": "32 00 00 Exterior Improvement General Requirements",
+        "document": "SW-C1831 Anderson Lake New Day Use & Trail Dev-Specs",
+        "page": 4,
+        "project": "SW-C1831",
+        "type": "Listed in contents, missing from book"
+      },
+      {
+        "detail": "32 01 18 Utility Trench Repairs (Gravel/Pavement)",
+        "document": "SW-C1831 Anderson Lake New Day Use & Trail Dev-Specs",
+        "page": 4,
+        "project": "SW-C1831",
+        "type": "Listed in contents, missing from book"
+      },
+      {
+        "detail": "32 11 00 Base Courses",
+        "document": "SW-C1831 Anderson Lake New Day Use & Trail Dev-Specs",
+        "page": 4,
+        "project": "SW-C1831",
+        "type": "Listed in contents, missing from book"
+      },
+      {
+        "detail": "32 12 16 Asphalt Paving",
+        "document": "SW-C1831 Anderson Lake New Day Use & Trail Dev-Specs",
+        "page": 4,
+        "project": "SW-C1831",
+        "type": "Listed in contents, missing from book"
+      },
+      {
+        "detail": "32 17 13 Parking Bumpers",
+        "document": "SW-C1831 Anderson Lake New Day Use & Trail Dev-Specs",
+        "page": 4,
+        "project": "SW-C1831",
+        "type": "Listed in contents, missing from book"
+      },
+      {
+        "detail": "32 20 00 Signage",
+        "document": "SW-C1831 Anderson Lake New Day Use & Trail Dev-Specs",
+        "page": 4,
+        "project": "SW-C1831",
+        "type": "Listed in contents, missing from book"
+      },
+      {
+        "detail": "31 10 00 SITE CLEARING",
+        "document": "SW-C1831 Anderson Lake New Day Use & Trail Dev-Specs",
+        "page": 213,
+        "project": "SW-C1831",
+        "type": "In book, not in contents"
+      },
+      {
+        "detail": "year typo: stated 2025-02-13, page dates 2026-02-12",
+        "document": "EW-C7713 Sun Lakes-Visitor Center Renovation-Addendum1",
+        "page": 1,
+        "project": "EW-C7713",
+        "type": "Addendum date repaired"
+      },
+      {
+        "detail": "A1-Q14 cites 05 73 16, which is not in this project's documents",
+        "document": "EW-C7713 Sun Lakes-Visitor Center Renovation-Addendum1",
+        "page": 11,
+        "project": "EW-C7713",
+        "type": "Reference to a section or sheet not in the documents"
+      }
+    ],
+    "projects": {
+      "EW-C6623": {
+        "addenda": {
+          "dates": [
+            {
+              "addendum": 1,
+              "date": "2026-02-25",
+              "repair": null
+            }
+          ],
+          "files": 1,
+          "questions": 7,
+          "with_questions": 1
+        },
+        "documents": {
+          "addendum": {
+            "files": 1,
+            "pages": 7
+          },
+          "bid_result": {
+            "files": 1,
+            "pages": 1
+          },
+          "drawing_set": {
+            "files": 1,
+            "pages": 14
+          },
+          "spec_book": {
+            "files": 1,
+            "pages": 291
+          }
+        },
+        "sheets": {
+          "methods": {
+            "sheet_label": 14
+          },
+          "no_discipline": 14
+        },
+        "spec": {
+          "contents_entries": 0,
+          "contents_entries_found": 0,
+          "page_counts_agree": 0,
+          "page_counts_compared": 0,
+          "sections_found": 33
+        },
+        "spec_issues": {
+          "missing_from_book": [],
+          "not_in_contents": [],
+          "note": "no contents page found; sections come from page headers only",
+          "section_issues": []
+        },
+        "text": {
+          "garbled_text_layer": 0,
+          "methods": {
+            "ocr": 13,
+            "text_layer": 300
+          },
+          "ocr_confidence_mean": 0.727,
+          "ocr_confidence_min": 0.371,
+          "pages_with_pii": 55,
+          "pii_redactions": 143
+        }
+      },
+      "EW-C7713": {
+        "addenda": {
+          "dates": [
+            {
+              "addendum": 1,
+              "date": "2026-02-13",
+              "repair": "year typo: stated 2025-02-13, page dates 2026-02-12"
+            }
+          ],
+          "files": 1,
+          "questions": 14,
+          "with_questions": 1
+        },
+        "documents": {
+          "addendum": {
+            "files": 1,
+            "pages": 19
+          },
+          "bid_result": {
+            "files": 1,
+            "pages": 1
+          },
+          "drawing_set": {
+            "files": 1,
+            "pages": 89
+          },
+          "spec_book": {
+            "files": 1,
+            "pages": 1068
+          }
+        },
+        "references": {
+          "resolved": 6,
+          "total": 7,
+          "unresolved": [
+            "05 73 16"
+          ]
+        },
+        "sheets": {
+          "methods": {
+            "index": 85,
+            "prefix": 1,
+            "unresolved": 3
+          },
+          "no_discipline": 3
+        },
+        "spec": {
+          "contents_entries": 112,
+          "contents_entries_found": 110,
+          "page_counts_agree": 110,
+          "page_counts_compared": 111,
+          "sections_found": 114
+        },
+        "spec_issues": {
+          "missing_from_book": [
+            "01 30 00",
+            "23 05 53"
+          ],
+          "not_in_contents": [
+            "01 33 00",
+            "01 41 00",
+            "08 00 00"
+          ],
+          "section_issues": [
+            {
+              "issue": "running head says 22 05 93; heading and contents say 23 05 93",
+              "section": "23 05 93"
+            }
+          ]
+        },
+        "text": {
+          "garbled_text_layer": 0,
+          "methods": {
+            "ocr": 172,
+            "text_layer": 1005
+          },
+          "ocr_confidence_mean": 0.909,
+          "ocr_confidence_min": 0.371,
+          "pages_with_pii": 79,
+          "pii_redactions": 177
+        }
+      },
+      "SW-C1124": {
+        "addenda": {
+          "dates": [
+            {
+              "addendum": 2,
+              "date": "2025-08-15",
+              "repair": null
+            },
+            {
+              "addendum": 1,
+              "date": "2025-07-21",
+              "repair": null
+            },
+            {
+              "addendum": 3,
+              "date": "2025-08-29",
+              "repair": null
+            },
+            {
+              "addendum": 4,
+              "date": "2025-09-03",
+              "repair": null
+            }
+          ],
+          "files": 4,
+          "questions": 4,
+          "with_questions": 1
+        },
+        "documents": {
+          "addendum": {
+            "files": 4,
+            "pages": 64
+          },
+          "bid_result": {
+            "files": 1,
+            "pages": 1
+          },
+          "drawing_set": {
+            "files": 1,
+            "pages": 122
+          },
+          "spec_book": {
+            "files": 1,
+            "pages": 981
+          }
+        },
+        "references": {
+          "resolved": 3,
+          "total": 3,
+          "unresolved": []
+        },
+        "sheets": {
+          "methods": {
+            "index": 111,
+            "prefix": 8,
+            "unresolved": 3
+          },
+          "no_discipline": 4
+        },
+        "spec": {
+          "contents_entries": 118,
+          "contents_entries_found": 117,
+          "page_counts_agree": 115,
+          "page_counts_compared": 117,
+          "sections_found": 117
+        },
+        "spec_issues": {
+          "missing_from_book": [
+            "26 51 00"
+          ],
+          "not_in_contents": [],
+          "section_issues": []
+        },
+        "text": {
+          "garbled_text_layer": 0,
+          "methods": {
+            "blank": 1,
+            "ocr": 22,
+            "text_layer": 1145
+          },
+          "ocr_confidence_mean": 0.818,
+          "ocr_confidence_min": 0.654,
+          "pages_with_pii": 79,
+          "pii_redactions": 177
+        }
+      },
+      "SW-C1831": {
+        "addenda": {
+          "dates": [
+            {
+              "addendum": 1,
+              "date": "2026-04-23",
+              "repair": null
+            },
+            {
+              "addendum": 2,
+              "date": "2026-05-15",
+              "repair": null
+            }
+          ],
+          "files": 2,
+          "questions": 20,
+          "with_questions": 1
+        },
+        "documents": {
+          "addendum": {
+            "files": 2,
+            "pages": 28
+          },
+          "bid_result": {
+            "files": 1,
+            "pages": 1
+          },
+          "drawing_set": {
+            "files": 1,
+            "pages": 51
+          },
+          "spec_book": {
+            "files": 1,
+            "pages": 224
+          }
+        },
+        "references": {
+          "resolved": 22,
+          "total": 22,
+          "unresolved": []
+        },
+        "sheets": {
+          "methods": {
+            "sheet_label": 50,
+            "unresolved": 1
+          },
+          "no_discipline": 1
+        },
+        "spec": {
+          "contents_entries": 33,
+          "contents_entries_found": 26,
+          "page_counts_agree": 26,
+          "page_counts_compared": 26,
+          "sections_found": 27
+        },
+        "spec_issues": {
+          "missing_from_book": [
+            "31 11 00",
+            "32 00 00",
+            "32 01 18",
+            "32 11 00",
+            "32 12 16",
+            "32 17 13",
+            "32 20 00"
+          ],
+          "not_in_contents": [
+            "31 10 00"
+          ],
+          "section_issues": []
+        },
+        "text": {
+          "garbled_text_layer": 0,
+          "methods": {
+            "text_layer": 304
+          },
+          "pages_with_pii": 31,
+          "pii_redactions": 123
+        }
+      }
+    },
+    "totals": {
+      "pages_blank": 1,
+      "pages_ocr": 207,
+      "pages_text_layer": 2754,
+      "pii_redactions": 620,
+      "questions": 45,
+      "references": 32,
+      "references_resolved": 31,
+      "sections": 291
+    }
+  },
+  "scope": "wa-state-parks",
+  "synthetic": {
+    "in_database": {
+      "Demo project (synthetic)": {
+        "generator_version": null,
+        "open": 0,
+        "rfis": 0
+      },
+      "SYNTHETIC twin of EW-C6623 Ginkgo Petrified Forest State Park \u2013 Interpretive Center HVAC & Re-roof": {
+        "generator_version": "synth-rfi-v1",
+        "open": 3,
+        "rfis": 27
+      },
+      "SYNTHETIC twin of EW-C7713 Sun Lakes-Dry Falls State Park \u2013 Visitor Center Renovation": {
+        "generator_version": "synth-rfi-v1",
+        "open": 1,
+        "rfis": 97
+      },
+      "SYNTHETIC twin of SW-C1124 Cape Disappointment State Park \u2013 Welcome Center Improvements": {
+        "generator_version": "synth-rfi-v1",
+        "open": 7,
+        "rfis": 81
+      },
+      "SYNTHETIC twin of SW-C1831 Anderson Lake State Park \u2013 New Day Use & Trail Development": {
+        "generator_version": "synth-rfi-v1",
+        "open": 1,
+        "rfis": 17
+      }
+    },
+    "round_trip": {
+      "generator_version": "synth-rfi-v1",
+      "projects": {
+        "EW-C6623": {
+          "cleaning": {
+            "closed_before_opened": 0,
+            "dates_rejected": 0,
+            "dates_repaired": {
+              "day/month swapped": 2,
+              "excel serial": 8,
+              "two-digit year": 13
+            },
+            "duplicates_removed": 0,
+            "rows_in": 27,
+            "rows_out": 27,
+            "trades_filled_from_section": 2,
+            "trades_missing": 0,
+            "trades_normalized": 25
+          },
+          "damage": {
+            "date_styles": {
+              "excel": 4,
+              "iso": 5,
+              "long": 4,
+              "us": 7,
+              "us2": 7
+            },
+            "day_month_swaps": 2,
+            "duplicates": 0,
+            "future_typos": 0,
+            "missing_trade": 2
+          },
+          "open_at_export": 3,
+          "raw_rows": 27,
+          "recovered": {
+            "closed_exact": 27,
+            "opened_exact": 27,
+            "rows": 27,
+            "trade_exact": 27
+          },
+          "rfis_true": 27
+        },
+        "EW-C7713": {
+          "cleaning": {
+            "closed_before_opened": 0,
+            "dates_rejected": 0,
+            "dates_repaired": {
+              "day/month swapped": 6,
+              "excel serial": 40,
+              "two-digit year": 45
+            },
+            "duplicates_removed": 5,
+            "rows_in": 102,
+            "rows_out": 97,
+            "trades_filled_from_section": 2,
+            "trades_missing": 0,
+            "trades_normalized": 88
+          },
+          "damage": {
+            "date_styles": {
+              "excel": 20,
+              "iso": 19,
+              "long": 12,
+              "us": 21,
+              "us2": 25
+            },
+            "day_month_swaps": 6,
+            "duplicates": 5,
+            "future_typos": 0,
+            "missing_trade": 2
+          },
+          "open_at_export": 1,
+          "raw_rows": 102,
+          "recovered": {
+            "closed_exact": 97,
+            "opened_exact": 97,
+            "rows": 97,
+            "trade_exact": 97
+          },
+          "rfis_true": 97
+        },
+        "SW-C1124": {
+          "cleaning": {
+            "closed_before_opened": 0,
+            "dates_rejected": 0,
+            "dates_repaired": {
+              "day/month swapped": 2,
+              "excel serial": 27,
+              "two-digit year": 31
+            },
+            "duplicates_removed": 1,
+            "rows_in": 82,
+            "rows_out": 81,
+            "trades_filled_from_section": 1,
+            "trades_missing": 0,
+            "trades_normalized": 67
+          },
+          "damage": {
+            "date_styles": {
+              "excel": 14,
+              "iso": 16,
+              "long": 20,
+              "us": 14,
+              "us2": 17
+            },
+            "day_month_swaps": 2,
+            "duplicates": 1,
+            "future_typos": 0,
+            "missing_trade": 1
+          },
+          "open_at_export": 7,
+          "raw_rows": 82,
+          "recovered": {
+            "closed_exact": 81,
+            "opened_exact": 81,
+            "rows": 81,
+            "trade_exact": 81
+          },
+          "rfis_true": 81
+        },
+        "SW-C1831": {
+          "cleaning": {
+            "closed_before_opened": 0,
+            "dates_rejected": 0,
+            "dates_repaired": {
+              "day/month swapped": 3,
+              "excel serial": 6,
+              "two-digit year": 6
+            },
+            "duplicates_removed": 0,
+            "rows_in": 17,
+            "rows_out": 17,
+            "trades_filled_from_section": 1,
+            "trades_missing": 0,
+            "trades_normalized": 9
+          },
+          "damage": {
+            "date_styles": {
+              "excel": 3,
+              "iso": 4,
+              "long": 3,
+              "us": 3,
+              "us2": 4
+            },
+            "day_month_swaps": 3,
+            "duplicates": 0,
+            "future_typos": 0,
+            "missing_trade": 1
+          },
+          "open_at_export": 1,
+          "raw_rows": 17,
+          "recovered": {
+            "closed_exact": 17,
+            "opened_exact": 17,
+            "rows": 17,
+            "trade_exact": 17
+          },
+          "rfis_true": 17
+        }
+      },
+      "seed": 2026
+    }
+  }
+}
