@@ -36,6 +36,10 @@ work lands. Until then, any threshold in them is a target we committed to in adv
 | [023](#adr-023-railway-runs-only-the-api-worker-and-the-weekly-job) | Railway runs only the API worker and the weekly job | Accepted | Infra |
 | [026](#adr-026-postgres-jobs-table-with-skip-locked-as-the-work-queue) | Postgres `jobs` table with SKIP LOCKED as the work queue | Accepted | Infra |
 
+Numbers 024 (embedding model, M2), 025 (synthetic data generator, M1), 027 (hybrid retrieval, M2) and
+028 (labelling protocol, M1) are reserved in [docs/PHASE2_PLAN.md](docs/PHASE2_PLAN.md) section 7. Each is
+written in the commit that implements it; none has been written or deleted yet.
+
 ---
 
 ## ADR-001: Vite + React static site on GitHub Pages for the launch page

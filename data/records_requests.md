@@ -21,7 +21,9 @@ Statuses: Draft → Sent → Acknowledged → Installments / Fee estimate → Re
 **Before sending:**
 1. Confirm each portal link on the agency's own public records page. The links above come from search
    results, not from opening the portals.
-2. Fill in `[YOUR NAME]` and `[YOUR EMAIL]`.
+2. Copy this file to `data/private/records_requests.filled.md` and fill in `[YOUR NAME]`, `[YOUR EMAIL]`
+   and `[YOUR PHONE]` there, never in this file. `data/private/` is gitignored, so your contact details
+   stay off the public repo. This file stays a template; only the tracker's dates and statuses change here.
 3. Optionally, name a specific project in each request. A named project with public bid documents gets a
    faster answer, and it lets us link the RFIs to that project's spec book. The M1 source hunt can suggest
    candidates.
@@ -54,6 +56,7 @@ Statuses: Draft → Sent → Acknowledged → Installments / Fee estimate → Re
 > Thank you,
 > [YOUR NAME]
 > [YOUR EMAIL]
+> [YOUR PHONE]
 
 ## Draft 2: Seattle Public Schools
 
@@ -84,6 +87,7 @@ Statuses: Draft → Sent → Acknowledged → Installments / Fee estimate → Re
 > Thank you,
 > [YOUR NAME]
 > [YOUR EMAIL]
+> [YOUR PHONE]
 
 ## Draft 3: University of Washington
 
@@ -113,6 +117,7 @@ Statuses: Draft → Sent → Acknowledged → Installments / Fee estimate → Re
 > Thank you,
 > [YOUR NAME]
 > [YOUR EMAIL]
+> [YOUR PHONE]
 
 ## Sources for the channels above
 

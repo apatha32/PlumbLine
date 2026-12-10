@@ -10,6 +10,8 @@ data/*
 !data/README.md
 !data/records_requests.md
 !data/manifests/
+# Filled-in records requests (name, email, phone). Never commit.
+data/private/
 
 # Python
 .venv/
