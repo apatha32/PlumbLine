@@ -223,7 +223,7 @@ export const roadmap = {
   photoCaption: 'Div 06 · Wood framing',
   items: [
     { title: 'Launch page', detail: 'This page, deployed to GitHub Pages.', status: 'Shipped' as Status },
-    { title: 'Data collection & cleaning', detail: 'Public RFI logs, spec books and drawing sets, with usage terms recorded and synthetic data labeled.', status: 'Planned' as Status },
+    { title: 'Data collection & cleaning', detail: 'Public bid packages (spec books, drawing sets, addenda with bidder Q&A) with usage terms recorded, a data-quality report, and synthetic RFI logs labeled as synthetic.', status: 'Shipped' as Status },
     { title: 'Knowledge base', detail: 'Chunks by spec section and sheet in pgvector, with provenance on every chunk.', status: 'Planned' as Status },
     { title: 'Models', detail: 'Baselines first, then conformal trade routing and change-order risk with model cards.', status: 'Planned' as Status },
     { title: 'Survival models', detail: 'Time-to-close curves that handle still-open RFIs, scored against a Kaplan–Meier baseline.', status: 'Planned' as Status },
