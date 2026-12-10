@@ -34,12 +34,13 @@ work lands. Until then, any threshold in them is a target we committed to in adv
 | [021](#adr-021-m0-foundations-uv-workspace-plain-sql-migrations-ci-against-a-real-postgres) | M0 foundations: uv workspace, plain SQL migrations, CI against a real Postgres | Accepted | Infra |
 | [022](#adr-022-reserve-then-settle-budget-guard-for-every-claude-call) | Reserve-then-settle budget guard for every Claude call | Accepted | Infra |
 | [023](#adr-023-railway-runs-only-the-api-worker-and-the-weekly-job) | Railway runs only the API worker and the weekly job | Accepted | Infra |
+| [025](#adr-025-synthetic-rfi-logs-on-real-project-structure-with-stated-assumptions) | Synthetic RFI logs on real project structure, with stated assumptions | Accepted | Data |
 | [026](#adr-026-postgres-jobs-table-with-skip-locked-as-the-work-queue) | Postgres `jobs` table with SKIP LOCKED as the work queue | Accepted | Infra |
 | [029](#adr-029-pypdfium2-for-pdf-text-and-rendering-not-pymupdf) | pypdfium2 for PDF text and rendering, not PyMuPDF | Accepted | Data |
 
-Numbers 024 (embedding model, M2), 025 (synthetic data generator, M1), 027 (hybrid retrieval, M2) and
-028 (labelling protocol, M1) are reserved in [docs/PHASE2_PLAN.md](docs/PHASE2_PLAN.md) section 7. Each is
-written in the commit that implements it; none has been written or deleted yet.
+Numbers 024 (embedding model, M2), 027 (hybrid retrieval, M2) and 028 (labelling protocol, M1) are
+reserved in [docs/PHASE2_PLAN.md](docs/PHASE2_PLAN.md) section 7. Each is written in the commit that
+implements it. Entries appear in the order they were decided, not by number.
 
 ---
 
@@ -1069,3 +1070,75 @@ needed, glyph height for picking sheet numbers, comes from character boxes.
 ### Revisit when
 We need table structure from PDFs (bid tabulations, schedules), which pdfplumber handles better. Or the
 licensing position of PyMuPDF changes.
+
+---
+
+## ADR-025: Synthetic RFI logs on real project structure, with stated assumptions
+**Date:** 2026-12-11   **Status:** Accepted
+**Phase / Area:** Data (M1)
+
+### Context
+The survival, routing and change-order models need construction-phase RFI logs with dates, trades and
+outcomes. Our real sources are bid documents, which have none; dated logs depend on the records requests,
+which may not arrive (ADR-020). The pipelines still have to be built and tested at a realistic scale.
+
+### Decision
+A seeded, versioned generator (`ml/plumbline/data/synthetic.py`, version `synth-rfi-v1`). For each real
+project it takes the **real structure**: spec section numbers, divisions, printed titles, section lengths
+and resolved sheet numbers. On that structure it generates an RFI log from **stated assumptions**
+(`ParamsV1`):
+
+| Assumption | v1 value | Why this shape |
+|---|---|---|
+| RFIs per technical section | Poisson, mean 0.9 per section in divisions 02-49 | More scope, more questions |
+| Which section draws an RFI | Weighted by section length in pages | Longer sections carry more requirements |
+| Construction duration | 6 months + 1.1 months per 100 spec pages, capped at 20 | Bigger books, longer jobs |
+| When RFIs are opened | Beta(2, 3) over the duration | Questions peak early-to-mid construction |
+| Days to answer | Lognormal; median by trade (5-12 days), sigma 0.75 | Right-skewed; MEP slower than finishes |
+| Design change | 18% of RFIs; 2.4x longer | The main driver of slow answers |
+| Engineer-reviewed | 70% of engineered trades; 1.3x longer | A second reviewer adds time |
+| Project responsiveness | Lognormal project effect, sigma 0.2 | Owners and designers differ |
+| Change order | 45% with a design change, 8% without | Gives the change-order model a learnable signal |
+| Export date | 75% through construction | Leaves open RFIs, **right-censored** as in a live log |
+
+**None of these numbers is calibrated to real data.** They are plausible shapes chosen so the models
+have structure to find. If the records requests return dated logs, v2 will fit these parameters to them
+and record the fit here.
+
+Each project gets two outputs:
+- **The truth.** Clean rows, with every hidden variable kept in `attributes`: design change, change
+  order, true days to answer, seed.
+- **A raw export.** The same log as a contractor's spreadsheet: five date formats including Excel
+  serials, two-digit years, day-first entries, free-text trade names, missing trades, rows pasted twice,
+  and year typos.
+
+The cleaning step (`clean_rfi_log`) must recover the truth from the raw export. Comparing the two
+measures cleaning on known answers. Rows load under a separate project named `SYNTHETIC twin of <code>`
+(`is_synthetic = true`), never into the real project. Every row carries `generator_version`, which the
+schema enforces.
+
+Synthetic **schedules** (activities on real divisions) are out of v1. They arrive with the schedule
+layer in M4 as v2.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| Templated generator on real structure (chosen) | Free, deterministic, fully explainable; references real sections and sheets, so retrieval and routing see real targets | Question text is templated and repetitive. Fine for pipeline checks, not for language-model evaluation |
+| LLM-written synthetic RFIs (Claude Haiku) | More natural, varied question text | Costs budget (D1) on data that is synthetic anyway; harder to reproduce exactly; adds no timing realism |
+| Public RFI datasets | Would be real | We found no public construction-phase RFI dataset with dates and clear terms |
+| No synthetic data; wait for records requests | Avoids any synthetic numbers | Blocks M3-M5 on agencies' timelines; the plan says nothing waits on them |
+
+### Why this option wins
+It lets every downstream pipeline run end to end now, on real document structure, at zero cost. The
+known truth also turns cleaning into something we can measure.
+
+### Trade-offs we accept
+- Models trained on this data learn our assumptions back. That is why synthetic metrics are only ever
+  labelled "pipeline check, synthetic data" (ADR-020).
+- Templated questions make routing on synthetic text too easy: the template contains the section
+  number. Real routing evaluation uses the real bid questions.
+
+### Revisit when
+- Dated real logs arrive: fit v2's parameters to them.
+- The routing model needs realistic synthetic question text.
+- Schedules are needed (M4).
