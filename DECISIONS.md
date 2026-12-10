@@ -25,7 +25,7 @@ work lands. Until then, any threshold in them is a target we committed to in adv
 | [012](#adr-012-pgvector-in-supabase-for-retrieval) | pgvector in Supabase for retrieval | Proposed | Data |
 | [013](#adr-013-fastapi-workers-on-railway-for-heavy-compute) | FastAPI workers on Railway for heavy compute | Proposed | Infra |
 | [014](#adr-014-langgraph-for-the-agent) | LangGraph for the agent | Proposed | Agent |
-| [015](#adr-015-ocr-engine-chosen-by-measured-error-rate) | OCR engine chosen by measured error rate | Proposed | Data |
+| [015](#adr-015-ocr-engine-chosen-by-measured-error-rate) | OCR engine chosen by measured error rate | Accepted | Data |
 | [016](#adr-016-time-based-splits-with-a-project-grouped-check) | Time-based splits, with a project-grouped check | Proposed | ML |
 | [017](#adr-017-model-registry-in-supabase-postgres--storage) | Model registry in Supabase (Postgres + Storage) | Proposed | Infra |
 | [018](#adr-018-static-grain-tile-instead-of-an-svg-noise-filter) | Static grain tile instead of an SVG noise filter | Accepted | Site |
@@ -594,36 +594,66 @@ plain loop.
 ---
 
 ## ADR-015: OCR engine chosen by measured error rate
-**Date:** 2026-12-10   **Status:** Proposed
+**Date:** 2026-12-10 (measured and accepted 2026-12-11)   **Status:** Accepted
 **Phase / Area:** Data
 
 ### Context
 Public spec books and drawing sets are often scans. Errors in section numbers (e.g., "05 12 00") or sheet
-IDs (e.g., "S-201") break segmentation and citations downstream.
+IDs (e.g., "S-201") break segmentation and citations downstream. In our first four projects, 207 of 2,764
+pages have no usable text layer:
+- about 150 are a state stormwater manual printed to images (clean)
+- the rest are real scans: sign-in sheets, lab chain-of-custody forms, certificates
+- one more addendum page from another project has a text layer of junk, from a broken font mapping
 
 ### Decision
-Run Tesseract as the baseline and docTR as the candidate. Pick per document type (specs vs. drawing title
-blocks) by measured character error rate on a hand-transcribed sample, with separate accuracy on
-section and sheet identifiers. Cloud OCR is excluded unless explicitly approved, because it is a paid service.
+**Tesseract 5** (`--psm 1`, with orientation detection) is the OCR engine for pages with no usable text
+layer. docTR stays as an optional extra (`uv sync --extra ocr`) so the comparison can be re-run.
+
+The comparison was measured on 32 pages ([evals/ocr/manifest.json](evals/ocr/manifest.json), results in
+[evals/ocr/results.json](evals/ocr/results.json)), in two sets:
+- **Set A, 28 pages.** Born-digital pages, rendered and degraded like office scans: skew, blur, noise,
+  JPEG. Their own text layer is the exact ground truth.
+- **Set B, 4 pages.** Real image-only pages, transcribed by Claude from page images. **No person has
+  verified them yet.** This replaces the plan's "hand-transcribed" sample, and says so.
+
+| Set | Engine | CER | Word F1 | Section/sheet IDs found | s/page |
+|---|---|---|---|---|---|
+| A, spec pages (20) | Tesseract | 0.085 | 0.969 | 18/18 | 1.8 |
+| A, spec pages (20) | docTR (fast_base + crnn_vgg16_bn) | 0.066 | 0.976 | 18/18 | 17.9 |
+| A, drawing sheets (8) | Tesseract | 0.650 | 0.658 | 11/15 | 4.6 |
+| A, drawing sheets (8) | docTR | 0.756 | 0.386 | 7/15 | 8.5 |
+| B, real image-only pages (4) | Tesseract | 0.008 | 0.972 | n/a | 1.6 |
+| B, real image-only pages (4) | docTR | 0.055 | 0.971 | n/a | 26.8 |
+
+CER is inflated on multi-column pages because reading order differs from the text layer. Word F1 is
+blind to order, so it is the fairer text measure here.
+
+The degradation is seeded (`degrade(image, seed)`), so a re-run reproduces these pages exactly. A first
+run used Pillow's noise generator, which ignores the seed. Its drawing numbers differed (Tesseract 9/15
+IDs), but the decision did not. Timings are on one laptop CPU, with other work running, so read them as
+ratios, not absolutes.
 
 ### Alternatives considered
 | Option | Why it was attractive | Why we did NOT choose it |
 |---|---|---|
-| Tesseract baseline vs. docTR, chosen by measured CER (proposed) | Both free and local; the decision rests on our own documents | — |
-| Tesseract only | Lightweight, CPU-only, mature | Weaker on degraded scans and complex layouts |
-| Cloud OCR (Amazon Textract, Azure Document Intelligence) | Strong layout and table extraction | Paid per page; sends documents to a third party; needs approval |
+| Tesseract (chosen) | Ties docTR on identifiers in spec text; better on drawings and on the real pages; about 10x faster on CPU; no PyTorch | Slightly higher CER on degraded spec pages (0.085 vs 0.066) |
+| docTR | Best CER on degraded spec pages | About 10x slower; PyTorch makes worker images much larger; worse on drawings and on the real pages |
+| Cloud OCR (Amazon Textract, Azure Document Intelligence) | Strong layout and table extraction | Paid per page; sends documents to a third party; needs approval; not needed at this error level |
 
 ### Why this option wins
-OCR quality depends heavily on the documents themselves. Measuring on our own scans beats any general
-benchmark, and both candidates are free.
+For what Plumbline needs from OCR (section numbers and words for retrieval), the two engines tie on
+spec text. Tesseract is ahead everywhere else and far cheaper to run.
 
 ### Trade-offs we accept
-- Building a transcribed evaluation sample takes manual effort.
-- docTR pulls in PyTorch, which makes worker images larger.
+- About 2 points of CER on degraded spec pages.
+- OCR'd drawings are poor for both engines: Tesseract finds 11 of 15 sheet IDs, docTR 7. Only 4 of 276 drawing pages lack a text
+  layer, so sheet IDs come from the text layer (ADR-029), not OCR.
+- Set B is small and its transcriptions are unverified until a person checks them.
 
 ### Revisit when
-Identifier accuracy on title blocks stays below 98% after preprocessing. Then propose a cloud option, with
-its cost, for approval.
+- A source arrives whose drawings are scans.
+- Set B transcriptions are verified and disagree with these numbers.
+- Retrieval misses (M2) trace back to OCR'd pages.
 
 ---
 

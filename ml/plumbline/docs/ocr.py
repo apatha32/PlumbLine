@@ -73,15 +73,21 @@ def _parse_tsv(tsv: str, engine: str) -> OcrResult:
 
 
 class DoctrEngine:
-    """docTR (db_resnet50 detection + crnn_vgg16_bn recognition), with page orientation correction."""
+    """docTR text detection + recognition, with page orientation correction."""
 
-    def __init__(self) -> None:
+    def __init__(self, det_arch: str = "fast_base", reco_arch: str = "crnn_vgg16_bn") -> None:
         try:
             from doctr.models import ocr_predictor  # type: ignore[import-not-found]
         except ImportError as exc:  # pragma: no cover - depends on the optional extra
             raise RuntimeError("docTR needs the ocr extra: uv sync --extra ocr") from exc
-        self._model = ocr_predictor(pretrained=True, assume_straight_pages=False, detect_orientation=True)
-        self.name = "doctr-db_resnet50-crnn_vgg16_bn"
+        self._model = ocr_predictor(
+            det_arch=det_arch,
+            reco_arch=reco_arch,
+            pretrained=True,
+            assume_straight_pages=False,
+            detect_orientation=True,
+        )
+        self.name = f"doctr-{det_arch}-{reco_arch}"
 
     def ocr(self, image: Image.Image) -> OcrResult:  # pragma: no cover - exercised by the local OCR eval
         import numpy as np

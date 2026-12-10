@@ -1,0 +1,322 @@
+[
+  {
+    "set": "A",
+    "project_code": "EW-C6623",
+    "file": "data/raw/wa-state-parks/EW-C6623/EW-C6623 Ginkgo-IC HVAC &amp; Re\u2011Roof-Specs.pdf",
+    "sha256": "30bd18389a145519aeae2f1e47c7f3d6c83100f4b6651fd3befca4162801c46c",
+    "page_no": 6,
+    "kind": "spec_book",
+    "dpi": 300,
+    "seed": 36250942
+  },
+  {
+    "set": "A",
+    "project_code": "EW-C6623",
+    "file": "data/raw/wa-state-parks/EW-C6623/EW-C6623 Ginkgo-IC HVAC &amp; Re\u2011Roof-Specs.pdf",
+    "sha256": "30bd18389a145519aeae2f1e47c7f3d6c83100f4b6651fd3befca4162801c46c",
+    "page_no": 19,
+    "kind": "spec_book",
+    "dpi": 300,
+    "seed": 118000384
+  },
+  {
+    "set": "A",
+    "project_code": "EW-C6623",
+    "file": "data/raw/wa-state-parks/EW-C6623/EW-C6623 Ginkgo-IC HVAC &amp; Re\u2011Roof-Specs.pdf",
+    "sha256": "30bd18389a145519aeae2f1e47c7f3d6c83100f4b6651fd3befca4162801c46c",
+    "page_no": 82,
+    "kind": "spec_book",
+    "dpi": 300,
+    "seed": 316213429
+  },
+  {
+    "set": "A",
+    "project_code": "EW-C6623",
+    "file": "data/raw/wa-state-parks/EW-C6623/EW-C6623 Ginkgo-IC HVAC &amp; Re\u2011Roof-Specs.pdf",
+    "sha256": "30bd18389a145519aeae2f1e47c7f3d6c83100f4b6651fd3befca4162801c46c",
+    "page_no": 113,
+    "kind": "spec_book",
+    "dpi": 300,
+    "seed": 788754710
+  },
+  {
+    "set": "A",
+    "project_code": "EW-C6623",
+    "file": "data/raw/wa-state-parks/EW-C6623/EW-C6623 Ginkgo-IC HVAC &amp; Re\u2011Roof-Specs.pdf",
+    "sha256": "30bd18389a145519aeae2f1e47c7f3d6c83100f4b6651fd3befca4162801c46c",
+    "page_no": 144,
+    "kind": "spec_book",
+    "dpi": 300,
+    "seed": 514784441
+  },
+  {
+    "set": "A",
+    "project_code": "EW-C7713",
+    "file": "data/raw/wa-state-parks/EW-C7713/EW-C7713 Sun Lakes-Visitor Center Renovation-Specs.pdf",
+    "sha256": "8506eb67d7540c8309ab1a85d9c0d625c48a3c128268359915ebc10b9f18dbff",
+    "page_no": 206,
+    "kind": "spec_book",
+    "dpi": 300,
+    "seed": 602544588
+  },
+  {
+    "set": "A",
+    "project_code": "EW-C7713",
+    "file": "data/raw/wa-state-parks/EW-C7713/EW-C7713 Sun Lakes-Visitor Center Renovation-Specs.pdf",
+    "sha256": "8506eb67d7540c8309ab1a85d9c0d625c48a3c128268359915ebc10b9f18dbff",
+    "page_no": 558,
+    "kind": "spec_book",
+    "dpi": 300,
+    "seed": 842405554
+  },
+  {
+    "set": "A",
+    "project_code": "EW-C7713",
+    "file": "data/raw/wa-state-parks/EW-C7713/EW-C7713 Sun Lakes-Visitor Center Renovation-Specs.pdf",
+    "sha256": "8506eb67d7540c8309ab1a85d9c0d625c48a3c128268359915ebc10b9f18dbff",
+    "page_no": 577,
+    "kind": "spec_book",
+    "dpi": 300,
+    "seed": 565463070
+  },
+  {
+    "set": "A",
+    "project_code": "EW-C7713",
+    "file": "data/raw/wa-state-parks/EW-C7713/EW-C7713 Sun Lakes-Visitor Center Renovation-Specs.pdf",
+    "sha256": "8506eb67d7540c8309ab1a85d9c0d625c48a3c128268359915ebc10b9f18dbff",
+    "page_no": 691,
+    "kind": "spec_book",
+    "dpi": 300,
+    "seed": 739464395
+  },
+  {
+    "set": "A",
+    "project_code": "EW-C7713",
+    "file": "data/raw/wa-state-parks/EW-C7713/EW-C7713 Sun Lakes-Visitor Center Renovation-Specs.pdf",
+    "sha256": "8506eb67d7540c8309ab1a85d9c0d625c48a3c128268359915ebc10b9f18dbff",
+    "page_no": 942,
+    "kind": "spec_book",
+    "dpi": 300,
+    "seed": 490935638
+  },
+  {
+    "set": "A",
+    "project_code": "SW-C1124",
+    "file": "data/raw/wa-state-parks/SW-C1124/SW-C1124 Dape D-Welcome Center Imprv-Specs_0.pdf",
+    "sha256": "099038bec570417f3c2b22e3c93bb9cd7555c4380c1e7142718941e7dcbd6ec2",
+    "page_no": 251,
+    "kind": "spec_book",
+    "dpi": 300,
+    "seed": 672958665
+  },
+  {
+    "set": "A",
+    "project_code": "SW-C1124",
+    "file": "data/raw/wa-state-parks/SW-C1124/SW-C1124 Dape D-Welcome Center Imprv-Specs_0.pdf",
+    "sha256": "099038bec570417f3c2b22e3c93bb9cd7555c4380c1e7142718941e7dcbd6ec2",
+    "page_no": 415,
+    "kind": "spec_book",
+    "dpi": 300,
+    "seed": 479728968
+  },
+  {
+    "set": "A",
+    "project_code": "SW-C1124",
+    "file": "data/raw/wa-state-parks/SW-C1124/SW-C1124 Dape D-Welcome Center Imprv-Specs_0.pdf",
+    "sha256": "099038bec570417f3c2b22e3c93bb9cd7555c4380c1e7142718941e7dcbd6ec2",
+    "page_no": 889,
+    "kind": "spec_book",
+    "dpi": 300,
+    "seed": 656353643
+  },
+  {
+    "set": "A",
+    "project_code": "SW-C1124",
+    "file": "data/raw/wa-state-parks/SW-C1124/SW-C1124 Dape D-Welcome Center Imprv-Specs_0.pdf",
+    "sha256": "099038bec570417f3c2b22e3c93bb9cd7555c4380c1e7142718941e7dcbd6ec2",
+    "page_no": 953,
+    "kind": "spec_book",
+    "dpi": 300,
+    "seed": 902946619
+  },
+  {
+    "set": "A",
+    "project_code": "SW-C1124",
+    "file": "data/raw/wa-state-parks/SW-C1124/SW-C1124 Dape D-Welcome Center Imprv-Specs_0.pdf",
+    "sha256": "099038bec570417f3c2b22e3c93bb9cd7555c4380c1e7142718941e7dcbd6ec2",
+    "page_no": 970,
+    "kind": "spec_book",
+    "dpi": 300,
+    "seed": 496897360
+  },
+  {
+    "set": "A",
+    "project_code": "SW-C1831",
+    "file": "data/raw/wa-state-parks/SW-C1831/SW-C1831 Anderson Lake New Day Use &amp; Trail Dev-Specs.pdf",
+    "sha256": "9c0ec8faa0566f817aa32752bb848c7bc9a45906a172ef188f756afff490bcdc",
+    "page_no": 22,
+    "kind": "spec_book",
+    "dpi": 300,
+    "seed": 990219427
+  },
+  {
+    "set": "A",
+    "project_code": "SW-C1831",
+    "file": "data/raw/wa-state-parks/SW-C1831/SW-C1831 Anderson Lake New Day Use &amp; Trail Dev-Specs.pdf",
+    "sha256": "9c0ec8faa0566f817aa32752bb848c7bc9a45906a172ef188f756afff490bcdc",
+    "page_no": 112,
+    "kind": "spec_book",
+    "dpi": 300,
+    "seed": 773017771
+  },
+  {
+    "set": "A",
+    "project_code": "SW-C1831",
+    "file": "data/raw/wa-state-parks/SW-C1831/SW-C1831 Anderson Lake New Day Use &amp; Trail Dev-Specs.pdf",
+    "sha256": "9c0ec8faa0566f817aa32752bb848c7bc9a45906a172ef188f756afff490bcdc",
+    "page_no": 121,
+    "kind": "spec_book",
+    "dpi": 300,
+    "seed": 943394825
+  },
+  {
+    "set": "A",
+    "project_code": "SW-C1831",
+    "file": "data/raw/wa-state-parks/SW-C1831/SW-C1831 Anderson Lake New Day Use &amp; Trail Dev-Specs.pdf",
+    "sha256": "9c0ec8faa0566f817aa32752bb848c7bc9a45906a172ef188f756afff490bcdc",
+    "page_no": 130,
+    "kind": "spec_book",
+    "dpi": 300,
+    "seed": 676790434
+  },
+  {
+    "set": "A",
+    "project_code": "SW-C1831",
+    "file": "data/raw/wa-state-parks/SW-C1831/SW-C1831 Anderson Lake New Day Use &amp; Trail Dev-Specs.pdf",
+    "sha256": "9c0ec8faa0566f817aa32752bb848c7bc9a45906a172ef188f756afff490bcdc",
+    "page_no": 156,
+    "kind": "spec_book",
+    "dpi": 300,
+    "seed": 967630889
+  },
+  {
+    "set": "A",
+    "project_code": "EW-C6623",
+    "file": "data/raw/wa-state-parks/EW-C6623/EW-C6623 Ginkgo-IC HVAC &amp; Re\u2011Roof-Drwgs.pdf",
+    "sha256": "70427ca3d87c47980d20d01afcee5b5b97ecc91a205233a49bf7ecc05d55811f",
+    "page_no": 7,
+    "kind": "drawing_set",
+    "dpi": 200,
+    "seed": 141388188
+  },
+  {
+    "set": "A",
+    "project_code": "EW-C6623",
+    "file": "data/raw/wa-state-parks/EW-C6623/EW-C6623 Ginkgo-IC HVAC &amp; Re\u2011Roof-Drwgs.pdf",
+    "sha256": "70427ca3d87c47980d20d01afcee5b5b97ecc91a205233a49bf7ecc05d55811f",
+    "page_no": 13,
+    "kind": "drawing_set",
+    "dpi": 200,
+    "seed": 1052817869
+  },
+  {
+    "set": "A",
+    "project_code": "EW-C7713",
+    "file": "data/raw/wa-state-parks/EW-C7713/EW-C7713 Sun Lakes-Visitor Center Renovation-Drwgs.pdf",
+    "sha256": "ad0bf8ef7b1ad45e225d50c9f3d69c22e78c116cba203b23871d22b9e3f1a81d",
+    "page_no": 3,
+    "kind": "drawing_set",
+    "dpi": 200,
+    "seed": 301330871
+  },
+  {
+    "set": "A",
+    "project_code": "EW-C7713",
+    "file": "data/raw/wa-state-parks/EW-C7713/EW-C7713 Sun Lakes-Visitor Center Renovation-Drwgs.pdf",
+    "sha256": "ad0bf8ef7b1ad45e225d50c9f3d69c22e78c116cba203b23871d22b9e3f1a81d",
+    "page_no": 37,
+    "kind": "drawing_set",
+    "dpi": 200,
+    "seed": 369784882
+  },
+  {
+    "set": "A",
+    "project_code": "SW-C1124",
+    "file": "data/raw/wa-state-parks/SW-C1124/SW-C1124 Cape D-Welcome Center Imprv-Dwgs.pdf",
+    "sha256": "fac81c8a77fbeec672148af4f305b5ce7f4b486e6ad090cff8ea46df8bf36574",
+    "page_no": 82,
+    "kind": "drawing_set",
+    "dpi": 200,
+    "seed": 37325892
+  },
+  {
+    "set": "A",
+    "project_code": "SW-C1124",
+    "file": "data/raw/wa-state-parks/SW-C1124/SW-C1124 Cape D-Welcome Center Imprv-Dwgs.pdf",
+    "sha256": "fac81c8a77fbeec672148af4f305b5ce7f4b486e6ad090cff8ea46df8bf36574",
+    "page_no": 104,
+    "kind": "drawing_set",
+    "dpi": 200,
+    "seed": 615505624
+  },
+  {
+    "set": "A",
+    "project_code": "SW-C1831",
+    "file": "data/raw/wa-state-parks/SW-C1831/SW-C1831 Anderson Lake New Day Use &amp; Trail Dev-Drwgs.pdf",
+    "sha256": "0f046aa8de47961588978f9eda70eb729cf65fa6542d40e8fc43bfcdf606eb9a",
+    "page_no": 32,
+    "kind": "drawing_set",
+    "dpi": 200,
+    "seed": 325751156
+  },
+  {
+    "set": "A",
+    "project_code": "SW-C1831",
+    "file": "data/raw/wa-state-parks/SW-C1831/SW-C1831 Anderson Lake New Day Use &amp; Trail Dev-Drwgs.pdf",
+    "sha256": "0f046aa8de47961588978f9eda70eb729cf65fa6542d40e8fc43bfcdf606eb9a",
+    "page_no": 34,
+    "kind": "drawing_set",
+    "dpi": 200,
+    "seed": 214481299
+  },
+  {
+    "set": "B",
+    "project_code": "EW-C7713",
+    "file": "data/raw/wa-state-parks/EW-C7713/EW-C7713 Sun Lakes-Visitor Center Renovation-Specs.pdf",
+    "sha256": "8506eb67d7540c8309ab1a85d9c0d625c48a3c128268359915ebc10b9f18dbff",
+    "page_no": 117,
+    "kind": "spec_book",
+    "dpi": 300,
+    "seed": null
+  },
+  {
+    "set": "B",
+    "project_code": "EW-C7713",
+    "file": "data/raw/wa-state-parks/EW-C7713/EW-C7713 Sun Lakes-Visitor Center Renovation-Specs.pdf",
+    "sha256": "8506eb67d7540c8309ab1a85d9c0d625c48a3c128268359915ebc10b9f18dbff",
+    "page_no": 125,
+    "kind": "spec_book",
+    "dpi": 300,
+    "seed": null
+  },
+  {
+    "set": "B",
+    "project_code": "EW-C7713",
+    "file": "data/raw/wa-state-parks/EW-C7713/EW-C7713 Sun Lakes-Visitor Center Renovation-Specs.pdf",
+    "sha256": "8506eb67d7540c8309ab1a85d9c0d625c48a3c128268359915ebc10b9f18dbff",
+    "page_no": 250,
+    "kind": "spec_book",
+    "dpi": 300,
+    "seed": null
+  },
+  {
+    "set": "B",
+    "project_code": "EW-C7713",
+    "file": "data/raw/wa-state-parks/EW-C7713/EW-C7713 Sun Lakes-Visitor Center Renovation-Specs.pdf",
+    "sha256": "8506eb67d7540c8309ab1a85d9c0d625c48a3c128268359915ebc10b9f18dbff",
+    "page_no": 254,
+    "kind": "spec_book",
+    "dpi": 300,
+    "seed": null
+  }
+]
