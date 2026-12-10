@@ -32,7 +32,9 @@ work lands. Until then, any threshold in them is a target we committed to in adv
 | [019](#adr-019-one-accent-colour-with-a-separate-text-shade-for-light-backgrounds) | One accent colour, with a separate text shade for light backgrounds | Accepted | Site |
 | [020](#adr-020-real-and-synthetic-data-are-separate-classes-reported-separately) | Real and synthetic data are separate classes, reported separately | Accepted | Data |
 | [021](#adr-021-m0-foundations-uv-workspace-plain-sql-migrations-ci-against-a-real-postgres) | M0 foundations: uv workspace, plain SQL migrations, CI against a real Postgres | Accepted | Infra |
+| [022](#adr-022-reserve-then-settle-budget-guard-for-every-claude-call) | Reserve-then-settle budget guard for every Claude call | Accepted | Infra |
 | [023](#adr-023-railway-runs-only-the-api-worker-and-the-weekly-job) | Railway runs only the API worker and the weekly job | Accepted | Infra |
+| [026](#adr-026-postgres-jobs-table-with-skip-locked-as-the-work-queue) | Postgres `jobs` table with SKIP LOCKED as the work queue | Accepted | Infra |
 
 ---
 
@@ -850,6 +852,66 @@ to `supabase start` (Docker) in CI.
 
 ---
 
+## ADR-022: Reserve-then-settle budget guard for every Claude call
+**Date:** 2026-12-10   **Status:** Accepted
+**Phase / Area:** Infra
+
+### Context
+Decision D1 caps Claude API spend at **$20 a month**, across development and the public demo together.
+Calls must stop with a warning at 80%, every call's cost must be logged to Supabase, and visitors must not
+be able to burn the budget. A cap enforced by reading a bill after the fact is not a cap, and parallel
+eval jobs could each see "under budget" and overshoot together.
+
+### Decision
+All Claude calls go through `GuardedClaude` (`ml/plumbline/llm/`):
+1. **Count:** count the request's input tokens with `messages.count_tokens`.
+2. **Reserve:** reserve the call's **worst-case** cost: every input token at the 1-hour cache-write rate,
+   plus the full `max_tokens` of output. The reservation happens inside a transaction holding a Postgres
+   advisory lock, and it checks month-to-date spend, where open reservations count at their worst case.
+3. **Thresholds:**
+   - Past **80% ($16)**, every call is refused with `BudgetPaused`, until
+     `PLUMBLINE_LLM_BUDGET_ACK_80=<YYYY-MM>` acknowledges that month.
+   - Past **$20**, `BudgetExhausted`, with no override.
+4. **Settle:** record the real cost from `usage`, including cache writes and reads, in `llm_calls`.
+5. **On failure:**
+   - An error response from the API releases the reservation.
+   - A timeout or dropped connection keeps it as spent (`unknown`), because the call may have been billed.
+
+Prices live in one table, `pricing.py`, dated 2026-11-03. An unknown model ID is refused rather than
+guessed. Model tiers:
+- `claude-haiku-5-5` for bulk work
+- `claude-opus-5-5` for drafting
+
+Both are set by environment variables.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| Reserve worst case, then settle (chosen) | Parallel calls can't overshoot; every call is logged either way | — |
+| Log after the call, check before (no reservation) | Simpler | N concurrent calls each pass the check, then all bill; the cap leaks under exactly the eval workloads we run |
+| Only the Anthropic Console spend limit | No code | Can't warn at 80% or acknowledge per month; doesn't log per-purpose cost into our database for the model-health page |
+| Estimate tokens locally (a heuristic) | No extra API round-trip | Token counts are model-specific; an undercount weakens the bound. `count_tokens` is exact |
+
+### Why this option wins
+The guarantee is structural. No code path sends a request without a reservation that already fits under
+the threshold, and the advisory lock serializes reservations across processes. The worst-case bound is
+deliberately pessimistic, so the guard errs toward stopping early.
+
+### Trade-offs we accept
+- An extra `count_tokens` round-trip per call.
+- Pessimistic reservations temporarily block budget during large parallel batches.
+- Crashed processes leave `reserved` rows counting against the month. That is conservative, but they
+  need a cleanup job (added with the job runner).
+- The demo's protection is layered: precomputed outputs first, rate limits second, this guard last. The
+  first two arrive in M6.
+
+### Revisit when
+- Pricing changes: update `pricing.py` with the new date.
+- The monthly cap changes.
+- Batch API use for evals. It bills at 50%, so it needs its own pricing path.
+
+---
+
 ## ADR-023: Railway runs only the API worker and the weekly job
 **Date:** 2026-12-10   **Status:** Accepted
 **Phase / Area:** Infra
@@ -890,3 +952,42 @@ always reachable, and even that can sleep for a portfolio demo.
 ### Revisit when
 The API worker's measured cost passes $8/month, or the demo's cold start exceeds 10 s. Then propose a
 change with its cost.
+
+---
+
+## ADR-026: Postgres `jobs` table with SKIP LOCKED as the work queue
+**Date:** 2026-12-10   **Status:** Accepted
+**Phase / Area:** Infra
+
+### Context
+The web app on Vercel must hand slow work (OCR, embedding, agent drafts) to Python workers. Volume is small
+(tens to hundreds of jobs a day), the budget is tight (ADR-023), and Supabase Postgres is already the
+system of record.
+
+### Decision
+A `jobs` table, with two SQL functions:
+- `claim_job(worker, kinds)` takes the oldest runnable job using `FOR UPDATE SKIP LOCKED`, so workers
+  never collide.
+- `finish_job(id, error)` marks success, or on error re-queues with exponential backoff (2^attempts
+  minutes) until `max_attempts`, then marks the job failed.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| Postgres table + SKIP LOCKED (chosen) | No new service; jobs, results and costs live in one database; transactional enqueue | — |
+| Redis-backed queue (RQ, Celery) | Mature tooling, fast | A new service to pay for and run; job state split from the data it describes |
+| Supabase Queues (pgmq) | Managed, also in Postgres | Another extension and API to learn for the same guarantees at our volume; revisit if we need visibility timeouts at scale |
+| Calling Railway directly over HTTP | Simplest | Work is lost if the worker is asleep or restarts; no retries |
+
+### Why this option wins
+At this volume, the queue's job is correctness: no double-processing, retries, and a visible history. The
+DB tests prove it, including two workers racing for one job. Everything stays inside the existing database.
+
+### Trade-offs we accept
+- Workers poll, so pickup has some latency.
+- A crashed worker leaves a job `running` until a reaper resets stale locks, which comes with the job
+  runner in M1.
+
+### Revisit when
+Sustained throughput exceeds ~10 jobs/second, or polling cost shows up on the database's CPU.
+
