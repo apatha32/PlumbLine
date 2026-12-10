@@ -36,11 +36,12 @@ work lands. Until then, any threshold in them is a target we committed to in adv
 | [023](#adr-023-railway-runs-only-the-api-worker-and-the-weekly-job) | Railway runs only the API worker and the weekly job | Accepted | Infra |
 | [025](#adr-025-synthetic-rfi-logs-on-real-project-structure-with-stated-assumptions) | Synthetic RFI logs on real project structure, with stated assumptions | Accepted | Data |
 | [026](#adr-026-postgres-jobs-table-with-skip-locked-as-the-work-queue) | Postgres `jobs` table with SKIP LOCKED as the work queue | Accepted | Infra |
+| [028](#adr-028-labelling-protocol-blind-overlap-first-sealed-pre-labels) | Labelling protocol: blind overlap first, sealed pre-labels | Accepted | Data |
 | [029](#adr-029-pypdfium2-for-pdf-text-and-rendering-not-pymupdf) | pypdfium2 for PDF text and rendering, not PyMuPDF | Accepted | Data |
 
-Numbers 024 (embedding model, M2), 027 (hybrid retrieval, M2) and 028 (labelling protocol, M1) are
-reserved in [docs/PHASE2_PLAN.md](docs/PHASE2_PLAN.md) section 7. Each is written in the commit that
-implements it. Entries appear in the order they were decided, not by number.
+Numbers 024 (embedding model, M2) and 027 (hybrid retrieval, M2) are reserved in
+[docs/PHASE2_PLAN.md](docs/PHASE2_PLAN.md) section 7. Each is written in the commit that implements it.
+Entries appear in the order they were decided, not by number.
 
 ---
 
@@ -1142,3 +1143,61 @@ known truth also turns cleaning into something we can measure.
 - Dated real logs arrive: fit v2's parameters to them.
 - The routing model needs realistic synthetic question text.
 - Schedules are needed (M4).
+
+---
+
+## ADR-028: Labelling protocol: blind overlap first, sealed pre-labels
+**Date:** 2026-12-11   **Status:** Accepted
+**Phase / Area:** Data (M1)
+
+### Context
+The router (division) and retrieval (which sections answer a question) need ground-truth labels on the
+real bid questions. Decision D4 says Claude pre-labels everything and the human reviews. The risk is
+anchoring: a reviewer who sees a pre-label tends to accept it, so the labels would measure agreement with
+Claude rather than the truth. The labelled set is small (45 real items at the end of M1), so every item
+matters.
+
+### Decision
+- **Guide first.** The written guide ([ml/labeling/README.md](ml/labeling/README.md)) is committed before
+  anyone labels. A rule change after labelling starts means relabelling the items it affects.
+- **What gets labelled:**
+  - **Division** (two digits). The trade is derived from it, never typed, so the two can't disagree.
+  - **Primary and related** spec sections and sheets, for retrieval.
+- **Sealed pre-labels.** Claude's pre-labels are written to a git-ignored file. Only their SHA-256 is
+  committed, before the human starts. `agreement` refuses to run if the file no longer matches the seal.
+- **Blind overlap first.** The human labels the overlap set from a file with no pre-label columns, and
+  only then opens Claude's file.
+- **Agreement:**
+  - Cohen's kappa and raw agreement on division
+  - top-1 agreement on the primary reference
+  - mean Jaccard overlap of the first five references
+  - counts of "both said none" and of items the human marked unsure
+- **The human settles disagreements**, and the settled label is the ground truth. Kappa is reported from
+  the blind labels, before any settling.
+- **Overlap set size:** D4 asks for 50 items; we have 45, so the overlap set is **all 45**. That is
+  reported as a shortfall, not padded with synthetic items.
+- **Stable ids:** item ids are `<project code>/<number>` (e.g. `SW-C1831/A2-Q7`), not database UUIDs, so
+  labels survive a re-ingest.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| Blind overlap first, sealed pre-labels (chosen) | Kappa means something; the seal proves the pre-labels weren't adjusted after seeing the human's | Costs the human the full overlap set without help |
+| Human reviews pre-labels from the start | Fastest for the human | Anchoring; agreement would be inflated and unmeasurable |
+| Human labels everything, no pre-labels | No anchoring at all | Slow; D4 chose pre-labelling to save the human's time |
+| Label trade and division separately | Matches how logs record trade | One determines the other in our map; two fields would only add disagreement noise |
+
+### Why this option wins
+It keeps D4's time saving for everything after the overlap set. And the one agreement number we publish
+can't have been shaped by the model being judged.
+
+### Trade-offs we accept
+- 45 items give a wide confidence interval on kappa. We report the interval with the number.
+- One human rater. Kappa here measures human-vs-Claude agreement, not agreement between two experts.
+- Sealing proves the file didn't change. It can't prove Claude never saw a draft label, so the human's
+  file must not be shared with Claude before the seal is committed.
+
+### Revisit when
+- M2 sources add items: extend the overlap set to 50, and add later items under the same guide.
+- A second human rater becomes available.
+- The RFI→activity link task starts (M4): its guide section is written and committed before labelling.
