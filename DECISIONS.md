@@ -1,38 +1,750 @@
-# Decisions
+# Engineering decisions
 
-A running log of technical choices and why they were made. Newest at the bottom.
+Architecture Decision Records (ADRs) for Plumbline. Every meaningful technical choice gets an entry in
+the same commit that implements it. Entries are never deleted: when a decision changes, the old entry is
+marked **Superseded** and links to its replacement.
 
-## 2026-12-10 · Phase 1: launch page
+**Proposed** entries are the Phase 2 plan. They will be finalized, with evidence from real runs, as the
+work lands. Until then, any threshold in them is a target we committed to in advance, not a measured result.
 
-**GSAP + ScrollTrigger over Framer Motion.** The pipeline section needs scroll-scrubbed progress with
-pinning, and the hero needs a sequenced timeline (grid draws, then headline, then cards). ScrollTrigger
-does both directly; Framer Motion would need hand-rolled pinning. Lenis drives smooth scrolling from
-GSAP's ticker so both share one clock.
+## Index
 
-**Transform and opacity only.** Image "wipes" are a cover panel scaling away, not an animated
-`clip-path`; the architecture data flow is a translated strip, not an animated `stroke-dashoffset`.
-The one exception is the one-off `stroke-dashoffset` line drawing in the hero and the architecture wires.
+| ADR | Title | Status | Area |
+| --- | --- | --- | --- |
+| [001](#adr-001-vite--react-static-site-on-github-pages-for-the-launch-page) | Vite + React static site on GitHub Pages for the launch page | Accepted | Site |
+| [002](#adr-002-gsap--scrolltrigger-for-animation) | GSAP + ScrollTrigger for animation | Accepted | Site |
+| [003](#adr-003-lenis-smooth-scrolling-off-under-reduced-motion) | Lenis smooth scrolling, off under reduced motion | Accepted | Site |
+| [004](#adr-004-self-hosted-real-photography-processed-at-build-time) | Self-hosted real photography, processed at build time | Accepted | Site |
+| [005](#adr-005-name-the-metrics-publish-no-numbers-before-launch) | Name the metrics, publish no numbers before launch | Accepted | Site |
+| [006](#adr-006-monorepo) | Monorepo | Accepted | Infra |
+| [007](#adr-007-model-rfi-resolution-time-as-survival-not-regression) | Model RFI resolution time as survival, not regression | Proposed | ML |
+| [008](#adr-008-survival-model-family-cox-ph--gradient-boosted-aft) | Survival model family: Cox PH + gradient-boosted AFT | Proposed | ML |
+| [009](#adr-009-monte-carlo-schedule-risk-simulation) | Monte Carlo schedule-risk simulation | Proposed | Schedule |
+| [010](#adr-010-learned-ranker-for-rfiactivity-linking) | Learned ranker for RFI→activity linking | Proposed | Schedule |
+| [011](#adr-011-conformal-prediction-sets-for-the-trade-router) | Conformal prediction sets for the trade router | Proposed | ML |
+| [012](#adr-012-pgvector-in-supabase-for-retrieval) | pgvector in Supabase for retrieval | Proposed | Data |
+| [013](#adr-013-fastapi-workers-on-railway-for-heavy-compute) | FastAPI workers on Railway for heavy compute | Proposed | Infra |
+| [014](#adr-014-langgraph-for-the-agent) | LangGraph for the agent | Proposed | Agent |
+| [015](#adr-015-ocr-engine-chosen-by-measured-error-rate) | OCR engine chosen by measured error rate | Proposed | Data |
+| [016](#adr-016-time-based-splits-with-a-project-grouped-check) | Time-based splits, with a project-grouped check | Proposed | ML |
+| [017](#adr-017-model-registry-in-supabase-postgres--storage) | Model registry in Supabase (Postgres + Storage) | Proposed | Infra |
+| [018](#adr-018-static-grain-tile-instead-of-an-svg-noise-filter) | Static grain tile instead of an SVG noise filter | Accepted | Site |
+| [019](#adr-019-one-accent-colour-with-a-separate-text-shade-for-light-backgrounds) | One accent colour, with a separate text shade for light backgrounds | Accepted | Site |
 
-**Static grain tile instead of an SVG `feTurbulence` filter.** The first build used inline SVG noise for
-film grain. Lighthouse mobile showed ~1.9 s of total blocking time from rasterising it on every photo layer.
-A 128 px PNG tile brought TBT to ~50 ms and mobile performance from 64 to 94.
+---
 
-**Images are processed once and committed.** `scripts/images.mjs` downloads the Unsplash originals and
-writes grayscale AVIF/WebP at three widths. CI never touches the network for images, builds are
-reproducible, and the hero AVIF is ~38 KB at 1920 px (budget: 250 KB).
+## ADR-001: Vite + React static site on GitHub Pages for the launch page
+**Date:** 2026-12-10   **Status:** Accepted
+**Phase / Area:** Site
 
-**One photo dropped for branding.** A candidate "workers reviewing a tablet" photo showed a real
-company's logo on hard hats and vests. A launch page shouldn't imply an affiliation, so it was not used.
+### Context
+The launch page has to exist before the product does, cost nothing to host, and be postable on LinkedIn
+and GitHub. It is fully static: no auth, no data, no server. The product app (Phase 2) will be Next.js on
+Vercel, so the question was whether the launch page should already live there.
 
-**Self-hosted fonts via Fontsource.** Inter Tight and JetBrains Mono ship from the same origin, which avoids
-a render-blocking request to Google Fonts and keeps the page working without third-party calls.
+### Decision
+Build the launch page as a Vite + React + TypeScript + Tailwind single-page site in `/site`, deployed to
+GitHub Pages by a GitHub Actions workflow.
 
-**Accent: safety orange `#FF6A13`.** It reads as "construction" immediately and has 6.9:1 contrast on the
-near-black background. On the off-white sections it is decorative only; text there uses a darker
-`#B84600` to meet AA.
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| Vite + React on GitHub Pages (chosen) | Free, static, deploys from the repo, fast builds, no vendor coupling to the app | — |
+| Next.js on Vercel | Same framework as the future app; one deploy target | Couples a static marketing page to the app's deploy and env; SSR/ISR features unused; the page would churn whenever the app's Next config changes |
+| Plain HTML/CSS/JS | Smallest possible payload | Scroll choreography, a copy file and reusable components get messy fast without a component model and types |
 
-**Evaluation section shows no numbers.** Metric cards show an em dash and "Pending" until a real eval
-run exists. The hero's product preview is labeled "Illustrative preview · not real project data".
+### Why this option wins
+Nothing on the page needs a server, and Pages hosting is free and lives next to the code. Keeping `/site`
+independent means the app can be rebuilt or redeployed without touching the public page.
 
-**Base path from the repo name.** CI sets `BASE_PATH=/<repo>/` so renaming the repository doesn't break
-asset URLs.
+### Trade-offs we accept
+- React adds runtime JS: about 132 KB gzipped with GSAP and Lenis. Lighthouse still scores 94 on mobile
+  and 100 on desktop.
+- The site must handle the `/<repo>/` base path. CI sets `BASE_PATH` from the repository name, so a rename
+  doesn't break asset URLs.
+- Fonts are self-hosted via Fontsource. That removes a render-blocking request to Google Fonts, but we now
+  ship the font files ourselves.
+
+### Revisit when
+The page needs dynamic data (e.g., live eval numbers pulled from Supabase) or must share components with
+`/web`. At that point, move it into the Next.js app as a static route.
+
+---
+
+## ADR-002: GSAP + ScrollTrigger for animation
+**Date:** 2026-12-10   **Status:** Accepted
+**Phase / Area:** Site
+
+### Context
+The page needs:
+- a load timeline: the blueprint grid draws itself in, then the headline lines, then the document cards
+  float into a glass panel
+- a pinned, scroll-scrubbed pipeline with data packets moving along a track
+- one-shot reveals, parallax and image wipes
+
+The target is 60 fps, animating transform and opacity only.
+
+### Decision
+Use GSAP with ScrollTrigger for all scroll and timeline animation. Wrap it in small React hooks
+(`useGsap`, `useMagnetic`, `useTilt`) that scope and revert animations on unmount.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| GSAP + ScrollTrigger (chosen) | First-class pinning and scrub, precise timelines, `matchMedia` for per-breakpoint setups | — |
+| Framer Motion | Idiomatic React, declarative variants | Pinning and scrubbed multi-element choreography need hand-rolled scroll math; sequencing across components is awkward |
+| CSS scroll-driven animations | Zero JS, runs off the main thread | Browser support is still uneven, and there is no pinning; we'd need a JS fallback anyway |
+
+### Why this option wins
+The pipeline section is the centrepiece. It is pinned on desktop and runs on a vertical track on mobile,
+with node activation driven by scroll progress. ScrollTrigger handles that directly. `gsap.matchMedia`
+gives clean, separate setups for the horizontal and vertical layouts.
+
+### Trade-offs we accept
+- A ~70 KB dependency.
+- Imperative animation code sits beside declarative React, so cleanup must be disciplined (`gsap.context`).
+- Two exceptions to the transform/opacity rule. The hero grid and the architecture wires draw once with
+  `stroke-dashoffset`; that is a one-time cost, not a per-frame one. Image "wipes" stay compliant by scaling
+  a cover panel instead of animating `clip-path`.
+
+### Revisit when
+CSS scroll-driven animations reach broad support (Safari included) and can replace the pin with a
+`position: sticky` pattern. The page could then drop most of its animation JS.
+
+---
+
+## ADR-003: Lenis smooth scrolling, off under reduced motion
+**Date:** 2026-12-10   **Status:** Accepted
+**Phase / Area:** Site
+
+### Context
+Scrubbed animations look jittery with native wheel scrolling on many mice, because a wheel moves in coarse
+steps. The design direction asked for the smooth, weighted feel of the reference sites.
+
+### Decision
+Use Lenis, driven from GSAP's ticker so ScrollTrigger and the scroll position share one clock. Disable it
+entirely when `prefers-reduced-motion` is set.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| Lenis on GSAP's ticker (chosen) | Small, keeps native scrollbars and accessibility, plays well with ScrollTrigger | — |
+| Native scrolling | No dependency; the scroll behaviour users expect | Scrubbed packets jump between wheel steps; the pipeline reads as choppy |
+| GSAP ScrollSmoother | Tight GSAP integration, built-in parallax | Wraps content in transformed containers, which complicates `position: fixed` (the glass nav) and anchor links |
+
+### Why this option wins
+Lenis smooths the scroll position, not the DOM. Fixed elements, anchors (with an 88 px offset for the
+nav) and keyboard scrolling keep working. Turning it off under reduced motion costs one line.
+
+### Trade-offs we accept
+- Some users dislike scroll inertia.
+- Touch devices get native scrolling regardless.
+- It is one more moving part in debugging scroll bugs.
+
+### Revisit when
+User feedback says the inertia feels wrong, or a browser update makes Lenis fight native smooth scrolling.
+
+---
+
+## ADR-004: Self-hosted real photography, processed at build time
+**Date:** 2026-12-10   **Status:** Accepted
+**Phase / Area:** Site
+
+### Context
+The audience is general contractors and the people hiring for field-facing engineering roles. They spot
+fake job sites instantly. The images also had to fit a monochrome look and the performance budget: hero
+under 250 KB, with responsive sizes.
+
+### Decision
+Use real construction photos from Unsplash, under the Unsplash License, credited in `IMAGE_CREDITS.md` and
+in the footer. `scripts/images.mjs` downloads them once and writes grayscale, contrast-adjusted AVIF and
+WebP at three widths. The outputs are committed, so CI never touches the network.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| Real Unsplash photos, self-hosted (chosen) | Credible, free licence, controllable size and treatment | — |
+| AI-generated images | Exact compositions on demand | Construction details (rebar, crane rigging, PPE) come out subtly wrong, which undermines credibility with this exact audience |
+| Illustrations / 3D renders | Fully on-brand | Read as generic SaaS and lose the "this is a real job site" signal |
+| Hotlinking from the Unsplash CDN | No asset pipeline | No control over the treatment or caching, and a third-party request on every view |
+
+### Why this option wins
+- The cropped hero AVIF is about 38 KB at 1920 px, well under the 250 KB budget.
+- Grayscale plus a CSS duotone wash makes five different photographers read as one visual system.
+- Committed outputs keep builds reproducible.
+
+### Trade-offs we accept
+- About 1.5 MB of binaries in the repo.
+- Photos can't be re-treated without the cached originals; `npm run images` refetches them.
+- We dropped one strong candidate (workers reviewing plans on a tablet) because the workers wore a real
+  company's logo. A launch page shouldn't imply an affiliation.
+
+### Revisit when
+We have our own site photography, or a licence change on any listed photo. Re-check the links before each
+public post.
+
+---
+
+## ADR-005: Name the metrics, publish no numbers before launch
+**Date:** 2026-12-10   **Status:** Accepted
+**Phase / Area:** Site
+
+### Context
+A pre-launch page is tempting to fill with impressive numbers. Any number shown now would be invented,
+and a technical reviewer would see through it immediately.
+
+### Decision
+The Evaluation section lists the exact metrics and baselines we will report. Every result slot shows "—"
+and "Pending", under a "Targets — results published as we build" badge. The only figures shown are design
+parameters we commit to in advance, labelled as targets: for example, 90% conformal coverage
+([ADR-011](#adr-011-conformal-prediction-sets-for-the-trade-router)). The hero's product mock-up is labelled
+"Illustrative preview · not real project data".
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| Metric names + baselines, empty results (chosen) | Shows evaluation rigour now; nothing to retract later | — |
+| No evaluation section until results exist | Simplest and also honest | Loses the strongest signal for ML roles: we decided how we'd be judged before building |
+| Illustrative or "expected" numbers | Looks finished | Indistinguishable from fabrication to a reader, and against the project's ground rules |
+
+### Why this option wins
+Committing to metrics and baselines up front is itself a credible claim: it shows we won't cherry-pick
+after the fact. The empty slots become a public to-do list.
+
+### Trade-offs we accept
+The section looks unfinished until results land. The "Pending" design leans into that deliberately.
+
+### Revisit when
+The first real eval run is published. Each slot then gets its number, its baseline, the dataset snapshot
+and a link to the run.
+
+---
+
+## ADR-006: Monorepo
+**Date:** 2026-12-10   **Status:** Accepted
+**Phase / Area:** Infra
+
+### Context
+Plumbline will have:
+- a launch page (`/site`)
+- a Next.js app (`/web`)
+- Python workers (`/workers`)
+- ML training and a registry (`/ml`)
+- database migrations (`/supabase`)
+
+They share a schema and an eval suite, and they are built by one person.
+
+### Decision
+Keep everything in one repository, with per-folder toolchains. CI workflows are scoped by path filters,
+e.g. the Pages deploy only runs on `site/**`, and ML evals will only run on `ml/**` and `workers/**`.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| Monorepo with path-filtered CI (chosen) | Atomic changes across schema, workers and app; one place for ADRs and evals | — |
+| Separate repos per service | Independent histories and permissions | Schema changes need coordinated PRs across repos; reviewers can't see the whole system in one place |
+| Monorepo with Turborepo/Nx | Task caching and a dependency graph | Mixed JS + Python makes the JS-centric tooling pay off less; added config for a single developer |
+
+### Why this option wins
+The riskiest changes cross boundaries: a migration plus the worker that writes the table plus the app
+screen that reads it. One PR keeps them reviewable together. It also gives an interviewer a single link.
+
+### Trade-offs we accept
+- Two package ecosystems (npm and Python) in one repo.
+- CI has to stay disciplined about path filters to keep runs fast.
+
+### Revisit when
+A second contributor owns a service independently, or CI time on unrelated changes exceeds ~10 minutes.
+Then consider Turborepo or splitting out `/site`.
+
+---
+
+## ADR-007: Model RFI resolution time as survival, not regression
+**Date:** 2026-12-10   **Status:** Proposed
+**Phase / Area:** ML
+
+### Context
+At any snapshot of an RFI log, some RFIs are still open. Their true time-to-close is unknown; we only know
+it exceeds their current age. That is right-censoring. The share of open RFIs will be measured per source
+and recorded in `DATA_SOURCES.md`. Censoring hits hardest on recent RFIs, which are exactly the ones a
+time-based test set ([ADR-016](#adr-016-time-based-splits-with-a-project-grouped-check)) is made of.
+
+### Decision
+Predict a full time-to-close survival curve per RFI, and report the median and P80 days. Plain regression
+is not used for resolution time.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| Survival analysis (proposed) | Uses censored records correctly; outputs a distribution, which the Monte Carlo engine needs | — |
+| Regression on closed RFIs only | Simple, familiar metrics (MAE) | Dropping open RFIs keeps only the fast ones, which biases predictions low, worst for the slow RFIs that matter |
+| Regression with open RFIs labelled at current age | Keeps all rows | Treats a lower bound as the truth, which again biases low |
+| Classification into buckets (≤7 / ≤14 / ≤30 days) | Easy to explain | Still censored for young RFIs, and it throws away the distribution shape |
+
+### Why this option wins
+The question users actually ask is "how likely is this closed by the pour date?" That is a survival-curve
+question. [ADR-009](#adr-009-monte-carlo-schedule-risk-simulation) also needs per-RFI distributions to
+sample from, and only survival models produce them natively.
+
+### Trade-offs we accept
+- Less familiar metrics: C-index, time-dependent AUC and integrated Brier score replace MAE.
+- More modelling assumptions to check.
+- The launch page and README now report survival metrics instead of MAE.
+
+### Revisit when
+A dataset turns out to have negligible censoring (under 5% open at snapshot). Even then, keep survival for
+the Monte Carlo engine, and report MAE on closed RFIs as a secondary number.
+
+---
+
+## ADR-008: Survival model family: Cox PH + gradient-boosted AFT
+**Date:** 2026-12-10   **Status:** Proposed
+**Phase / Area:** ML
+
+### Context
+The features are mostly tabular:
+- trade / CSI division and responsible party
+- referenced sheet and spec counts
+- project phase
+- submitter history and reviewer backlog
+- day of week
+- reduced-dimension text embeddings
+
+The dataset is likely in the thousands of RFIs, not millions. We need a model that is interpretable
+enough to explain to a PM and strong enough to beat a Kaplan–Meier-by-trade baseline.
+
+### Decision
+Use a Kaplan–Meier-by-trade baseline, Cox proportional hazards (`lifelines`) as the interpretable model,
+and XGBoost `survival:aft` as the main candidate. A random survival forest (`scikit-survival`) runs as a
+benchmark. All are compared on C-index, time-dependent AUC, integrated Brier score and calibration at
+7/14/30 days, on the time-based holdout.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| Cox PH + gradient-boosted AFT, RSF benchmark (proposed) | Interpretable hazard ratios plus a strong non-linear model; both fast to train | — |
+| DeepSurv / deep survival models | Can learn from raw text end to end | Data-hungry, harder to calibrate and explain; small tabular data rarely favours deep models |
+| Random survival forest as the primary model | Non-linear, no PH assumption | Slow and memory-heavy at prediction time; curves are step functions; kept as a benchmark only |
+
+### Why this option wins
+Cox gives hazard ratios we can put in front of a PM, e.g. "structural RFIs close slower". AFT boosting
+handles interactions and doesn't need proportional hazards. Running both against the KM baseline shows
+whether the complexity earns its keep.
+
+### Trade-offs we accept
+- Cox assumes proportional hazards. We will test it with Schoenfeld residuals and record the result here.
+- AFT assumes a parametric error distribution (normal, logistic or extreme), which will be chosen on validation data.
+
+### Revisit when
+- Schoenfeld tests reject PH on key covariates (p < 0.05). Then stratify Cox by those covariates or rely on AFT.
+- AFT fails to beat KM-by-trade by at least 0.03 C-index on the holdout. Then the features, not the model,
+  are the problem.
+- The dataset passes ~50k RFIs and text clearly dominates. Then deep models become worth trying.
+
+---
+
+## ADR-009: Monte Carlo schedule-risk simulation
+**Date:** 2026-12-10   **Status:** Proposed
+**Phase / Area:** Schedule
+
+### Context
+A PM needs to know which activities will slip, how likely that is, and which RFIs are to blame. Resolution
+times are uncertain ([ADR-007](#adr-007-model-rfi-resolution-time-as-survival-not-regression)), and delays
+propagate through the schedule's logic in non-linear ways, because the critical path can shift.
+
+### Decision
+For N ≥ 5,000 runs:
+1. Sample each open RFI's close date from its survival curve.
+2. Hold the linked activities until that date plus a configurable lead time.
+3. Recompute the CPM forward and backward pass.
+
+Per activity, report P(slip), median and P80 slip days, and the driving RFIs. Drivers are ranked by the
+reduction in slip when each RFI is resolved instantly. Per project, report the distribution of the
+completion date.
+
+The runs are vectorized in NumPy: iterate activities in topological order, with each step operating on all
+N runs at once. The budget is under 10 s for a 2,000-activity schedule. Results are cached and recomputed
+when RFIs or the schedule change.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| Monte Carlo over survival curves with CPM (proposed) | Captures uncertainty and critical-path shifts; gives probabilities and attribution | — |
+| Deterministic CPM with point-estimate delays | Simple and fast; matches how schedulers already think | One number hides the tail risk; when two RFIs threaten the same path, the interaction disappears |
+| A single predicted-delay number per activity (direct ML) | No schedule logic needed | Ignores the network; can't explain why; needs labelled slip data we don't have |
+
+### Why this option wins
+"62% chance the Level 3 slab pour slips; median 6 days; driven by RFI-114, RFI-121" is actionable and
+explainable. A point estimate can't produce that sentence. Driver attribution falls naturally out of
+re-running with an RFI removed.
+
+### Trade-offs we accept
+- Compute cost and caching complexity.
+- Attribution by "resolve instantly" re-runs costs one simulation per driver candidate, so it is limited to
+  the RFIs linked upstream of at-risk activities.
+- Results are only as good as the RFI→activity links
+  ([ADR-010](#adr-010-learned-ranker-for-rfiactivity-linking)) and the curves.
+
+### Revisit when
+- Runtime exceeds 10 s at 2,000 activities. Then move to Numba or a sparse-matrix formulation.
+- Slip-probability calibration (reliability diagram on realized slips) is off by more than 10 points in any decile.
+
+---
+
+## ADR-010: Learned ranker for RFI→activity linking
+**Date:** 2026-12-10   **Status:** Proposed
+**Phase / Area:** Schedule
+
+### Context
+Schedules rarely reference RFIs, and RFIs rarely name activity IDs. The link has to be inferred from spec
+sections, CSI codes, locations, drawing sheets, dates and text. Every downstream risk number depends on
+these links.
+
+### Decision
+1. **Candidate generation:** shared spec section or CSI codes, location match, and embedding top-k.
+2. **Ranking:** LightGBM LambdaMART over pair features: embedding cosine, CSI match, location match, sheet
+   overlap, date proximity, and graph distance in an RFI–spec–sheet–activity graph.
+3. **Labels:** at least 300 hand-labelled links, following `/ml/labeling/README.md`.
+4. **Evaluation:** recall@5, MRR and precision@1, against embedding-only and rules-only baselines.
+
+A GNN link predictor is a stretch goal, adopted only if it beats the ranker.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| Candidate generation + LambdaMART ranker (proposed) | Combines every signal; works with a few hundred labels; feature importances explain matches | — |
+| Rules only (CSI + location match) | Transparent, no labels needed | Brittle with inconsistent activity naming and codes; can't rank many partial matches |
+| Embedding similarity only | No labels, handles free text | Ignores the structured signals (CSI, location, dates) that disambiguate similar text |
+| GNN link prediction (PyTorch Geometric) | Uses graph structure directly | Needs more labels and tuning than we'll have; harder to explain; kept as a stretch goal |
+
+### Why this option wins
+The ranker uses the rules and the embeddings as features, so it can't do worse than either baseline
+without the eval showing it. It is also the most label-efficient learned option.
+
+### Trade-offs we accept
+- Labelling 300+ links is manual work.
+- Labels are project-specific, so generalization to new projects must be checked with a project-grouped
+  split ([ADR-016](#adr-016-time-based-splits-with-a-project-grouped-check)).
+
+### Revisit when
+- The GNN beats the ranker on recall@5 by more than 3 points on the holdout.
+- The ranker fails to beat embedding-only on recall@5. Then the labels or features are wrong.
+
+---
+
+## ADR-011: Conformal prediction sets for the trade router
+**Date:** 2026-12-10   **Status:** Proposed
+**Phase / Area:** ML
+
+### Context
+A wrong auto-route sends an RFI to the wrong party and costs days. The router has to know when it doesn't
+know. Raw classifier confidences are not reliable probabilities, and a threshold on them carries no
+coverage guarantee.
+
+### Decision
+Wrap the router in split conformal prediction (MAPIE or a custom implementation), targeting 90% coverage.
+- Set size 1: auto-route.
+- Set size above 1: show a shortlist and require human confirmation.
+- Empty or overly large set: escalate to the PM.
+
+Report empirical coverage (it must be within ±2 points of target), average set size, auto-route rate and
+auto-route accuracy, against a raw-softmax-threshold baseline. For the change-order risk flag, report
+calibrated probabilities instead, with a reliability diagram and ECE.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| Split conformal prediction sets (proposed) | Distribution-free coverage guarantee; maps directly to auto / shortlist / escalate | — |
+| Raw softmax threshold | Trivial to implement | No guarantee; thresholds drift as the model changes; overconfident on unfamiliar text |
+| Temperature scaling | Better-calibrated probabilities from one parameter | Improves calibration on average but gives no per-decision coverage; complementary, not a replacement |
+
+### Why this option wins
+The product decision (auto vs. human) needs a guarantee we can state to a customer: "when we auto-route,
+the right trade is in the set at least 90% of the time." Conformal gives that, under exchangeability.
+
+### Trade-offs we accept
+- Coverage holds only when the calibration and live data are exchangeable. Drift over time breaks that, so
+  coverage is monitored live ([ADR-017](#adr-017-model-registry-in-supabase-postgres--storage), §2.5).
+- Coverage is marginal, so rare trades can be under-covered.
+
+### Revisit when
+- Rolling-window coverage moves more than 2 points from target. Then move to adaptive conformal inference
+  or recalibrate on a recent window.
+- Per-trade coverage for any trade with ≥50 examples falls below 80%. Then use Mondrian
+  (class-conditional) conformal.
+
+---
+
+## ADR-012: pgvector in Supabase for retrieval
+**Date:** 2026-12-10   **Status:** Proposed
+**Phase / Area:** Data
+
+### Context
+The agent retrieves chunks of spec sections and drawing sheets, with provenance (document, page, section).
+Retrieval often needs relational filters such as project, CSI division and document revision, and
+row-level security per project. Supabase is already in the stack.
+
+### Decision
+Store embeddings in pgvector, in the same Postgres database as the chunks and their provenance, using an
+HNSW index. Run hybrid retrieval (vector plus Postgres full-text) in SQL.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| pgvector in Supabase (proposed) | One database; joins and RLS on provenance; no extra service or bill | — |
+| Pinecone | Managed, scales far beyond our needs | A paid external service; metadata filtering and auth live separately from our relational data; must ask before adding paid services |
+| Qdrant (self-hosted or cloud) | Fast, strong filtering | New infrastructure to run and sync; duplicates data already in Postgres |
+
+### Why this option wins
+Citation integrity depends on provenance, and keeping vectors next to it means one transaction and one
+security model. Per-project corpora (a spec book plus a drawing set) are far below the scale where a
+dedicated vector database pays off.
+
+### Trade-offs we accept
+- Fewer vector-specific features.
+- Index builds and recall tuning (`ef_search`) are on us.
+- Vector load shares the database with the app.
+
+### Revisit when
+The corpus passes ~1M chunks, or p95 retrieval latency exceeds 200 ms after index tuning.
+
+---
+
+## ADR-013: FastAPI workers on Railway for heavy compute
+**Date:** 2026-12-10   **Status:** Proposed
+**Phase / Area:** Infra
+
+### Context
+OCR on scanned spec books, model training, Monte Carlo simulation and agent runs are long-running and
+memory-heavy. They depend on large Python libraries: docTR/PyTorch, LightGBM, XGBoost, scikit-survival.
+
+### Decision
+Run them as Python FastAPI workers on Railway, with jobs queued through Supabase. The Next.js app on
+Vercel only reads results and enqueues work.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| FastAPI workers on Railway (proposed) | Long-running processes, any Python dependency, simple container deploys | — |
+| Vercel serverless functions | Same platform as the app | Execution-time and bundle-size limits don't fit OCR or training; Python ML dependencies are heavy |
+| Supabase Edge Functions | Close to the data | Deno/TypeScript runtime, so no Python ML stack; short execution limits |
+| GPU platforms (e.g., Modal) | Fast OCR and embedding throughput | A paid service and new infrastructure; we must ask first; unnecessary until CPU throughput is measured |
+
+### Why this option wins
+It is the only option that runs the full Python ML stack without fighting time limits, while keeping the
+web app thin and fast.
+
+### Trade-offs we accept
+- A second platform to operate.
+- A queue and job-status table to build.
+- Cold workers add latency to the first job.
+
+### Revisit when
+OCR throughput on CPU can't process a typical spec book within an hour. Then propose a GPU option, with
+its cost, for approval.
+
+---
+
+## ADR-014: LangGraph for the agent
+**Date:** 2026-12-10   **Status:** Proposed
+**Phase / Area:** Agent
+
+### Context
+The agent's workflow has explicit stages:
+1. Retrieve.
+2. Call the model predictions and the schedule lookup.
+3. Draft.
+4. Check that every claim cites a chunk, and reject uncited claims.
+5. Pause for human approval before anything is "sent".
+
+That needs branching, retries and a durable pause.
+
+### Decision
+Build the agent as a LangGraph state graph, with checkpointing and an interrupt for human approval.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| LangGraph (proposed) | Explicit state machine; checkpoints; built-in interrupts for human-in-the-loop | — |
+| A plain tool-calling loop | Fewest dependencies; easiest to read | Citation-check retries, approval pauses and resumable state all have to be hand-built |
+| Other frameworks (CrewAI, LlamaIndex agents) | Quick multi-agent or RAG scaffolds | Optimized for autonomy and multi-agent patterns, not a strict, auditable pipeline with a hard citation gate |
+
+### Why this option wins
+The citation gate and the human-approval pause are product requirements, not nice-to-haves. Modelling them
+as explicit graph nodes makes them testable and visible in traces.
+
+### Trade-offs we accept
+- A framework dependency with a fast-moving API.
+- Some boilerplate compared with a simple loop.
+
+### Revisit when
+The graph collapses to a linear chain with no branches or interrupts in practice. Then replace it with a
+plain loop.
+
+---
+
+## ADR-015: OCR engine chosen by measured error rate
+**Date:** 2026-12-10   **Status:** Proposed
+**Phase / Area:** Data
+
+### Context
+Public spec books and drawing sets are often scans. Errors in section numbers (e.g., "05 12 00") or sheet
+IDs (e.g., "S-201") break segmentation and citations downstream.
+
+### Decision
+Run Tesseract as the baseline and docTR as the candidate. Pick per document type (specs vs. drawing title
+blocks) by measured character error rate on a hand-transcribed sample, with separate accuracy on
+section and sheet identifiers. Cloud OCR is excluded unless explicitly approved, because it is a paid service.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| Tesseract baseline vs. docTR, chosen by measured CER (proposed) | Both free and local; the decision rests on our own documents | — |
+| Tesseract only | Lightweight, CPU-only, mature | Weaker on degraded scans and complex layouts |
+| Cloud OCR (Amazon Textract, Azure Document Intelligence) | Strong layout and table extraction | Paid per page; sends documents to a third party; needs approval |
+
+### Why this option wins
+OCR quality depends heavily on the documents themselves. Measuring on our own scans beats any general
+benchmark, and both candidates are free.
+
+### Trade-offs we accept
+- Building a transcribed evaluation sample takes manual effort.
+- docTR pulls in PyTorch, which makes worker images larger.
+
+### Revisit when
+Identifier accuracy on title blocks stays below 98% after preprocessing. Then propose a cloud option, with
+its cost, for approval.
+
+---
+
+## ADR-016: Time-based splits, with a project-grouped check
+**Date:** 2026-12-10   **Status:** Proposed
+**Phase / Area:** ML
+
+### Context
+In production, models predict on future RFIs, trained on past ones. RFI logs carry strong temporal and
+project structure: reviewers change, the project phase shifts, and threads get duplicated. Random splits
+leak the future and near-duplicates into training.
+
+### Decision
+All headline metrics use a time-based split: train on RFIs created before a cutoff, test on RFIs after it.
+A secondary project-grouped split (leave-one-project-out) measures generalization to a new project.
+Conformal calibration uses a slice just before the test window.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| Time-based primary + project-grouped secondary (proposed) | Matches deployment; exposes cold-start performance on new projects | — |
+| Random split | Maximizes training data; standard | Leaks future information and duplicate threads; inflates every metric |
+| Project-grouped only | Tests new-project generalization | Ignores temporal drift within a project, which is the common case |
+
+### Why this option wins
+It is the only setup where the numbers we publish predict what a user will see. Reporting both splits
+separates "works on this job" from "works on a new job".
+
+### Trade-offs we accept
+- Less training data than a random split.
+- Holdout labels are more censored ([ADR-007](#adr-007-model-rfi-resolution-time-as-survival-not-regression)).
+- Results vary with the cutoff choice, so we will report more than one cutoff.
+
+### Revisit when
+Never for the primary split. The cutoff and window sizes are revisited when the data spans more than two years.
+
+---
+
+## ADR-017: Model registry in Supabase (Postgres + Storage)
+**Date:** 2026-12-10   **Status:** Proposed
+**Phase / Area:** Infra
+
+### Context
+The production loop (weekly retraining, promotion gates, monitoring, the model-health page) needs
+versioned artifacts, metrics, training-data snapshot hashes and model cards. The app's dashboard must read
+the registry directly.
+
+### Decision
+The registry is a `model_versions` table in Postgres (metrics, data hash, status, promotion record) plus
+artifacts and model cards in Supabase Storage. A new model is promoted only if it beats the current one on
+the frozen eval set and on a recent-data slice.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| Supabase table + Storage (proposed) | No new infrastructure; the app and monitoring query it with SQL; RLS for free | — |
+| MLflow | Standard tracking UI and model registry | Needs a tracking server and backing store to host, which is new infrastructure; the dashboard would integrate with a second system |
+| Weights & Biases | Excellent experiment tracking UX | External paid service for teams; data leaves our stack; needs approval |
+
+### Why this option wins
+The registry's main consumers are our own promotion job and the in-app model-health page. Both are simpler
+against the database they already use. The volume of experiments for one developer doesn't need a
+dedicated tracking product.
+
+### Trade-offs we accept
+- No off-the-shelf experiment comparison UI.
+- We maintain the schema and the promotion logic ourselves.
+
+### Revisit when
+Running more than ~20 experiments a week, or needing side-by-side run comparison beyond what the
+model-health page offers. Then run MLflow on Railway with the same Postgres as its backend.
+
+---
+
+## ADR-018: Static grain tile instead of an SVG noise filter
+**Date:** 2026-12-10   **Status:** Accepted
+**Phase / Area:** Site
+
+### Context
+The design calls for subtle film grain over the photos. The first build used an inline SVG `feTurbulence`
+filter as a CSS background. Lighthouse mobile then scored Performance 64: total blocking time was about
+1.9 s, inside a single 3.2 s main-thread task with no script attributed to it.
+
+### Decision
+Replace the filter with a 128 px PNG noise tile, generated by `scripts/images.mjs` with a fixed seed.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| Pre-rendered PNG tile (chosen) | Decoded once, painted like any image | — |
+| SVG `feTurbulence` background | No asset; tweakable in CSS | Rasterized on the main thread for every grain layer; the measured cause of the TBT spike |
+| No grain | Zero cost | Loses the photographic texture that ties the monochrome look together |
+
+### Why this option wins
+It is evidence-based. After the swap, mobile TBT fell from about 1.9 s to 50–70 ms and Performance rose
+from 64 to 94, with no visible difference at the chosen opacity.
+
+### Trade-offs we accept
+A 26 KB asset, and the grain doesn't scale with device pixel ratio.
+
+### Revisit when
+A design change needs animated grain. That would need a canvas or WebGL approach, measured the same way.
+
+---
+
+## ADR-019: One accent colour, with a separate text shade for light backgrounds
+**Date:** 2026-12-10   **Status:** Accepted
+**Phase / Area:** Site
+
+### Context
+The brief allowed safety orange or blueprint blue as the single accent. The page alternates near-black and
+off-white sections, and must meet WCAG AA contrast.
+
+### Decision
+Use safety orange `#FF6A13`, which has a 6.9:1 contrast ratio on `#0B0B0C`. On off-white it is decorative
+only. Text there uses `#B84600`, at 4.7:1 on `#F2F0EB`.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| Safety orange + darker text shade (chosen) | Reads as "construction" instantly; passes AA everywhere it carries text | — |
+| Blueprint blue `#2F6BFF` | Ties to drawings and the blueprint grid | Overlaps with the default "SaaS blue"; 4.4:1 on near-black, just under AA for small text |
+| Orange everywhere, one shade | Simplest | `#FF6A13` on off-white is 2.5:1, which fails AA for body text |
+
+### Why this option wins
+It is the most distinctive choice for the domain, and the two-shade rule keeps accessibility at 100 in
+Lighthouse.
+
+### Trade-offs we accept
+Two tokens to keep in sync (`--color-accent`, `--color-accent-ink`).
+
+### Revisit when
+A brand identity is defined, or user testing shows orange reads as a warning state in the app's risk views.
+That is a real risk in Phase 2, where orange may need to be reserved for "at risk".
