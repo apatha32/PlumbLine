@@ -30,6 +30,7 @@ work lands. Until then, any threshold in them is a target we committed to in adv
 | [017](#adr-017-model-registry-in-supabase-postgres--storage) | Model registry in Supabase (Postgres + Storage) | Proposed | Infra |
 | [018](#adr-018-static-grain-tile-instead-of-an-svg-noise-filter) | Static grain tile instead of an SVG noise filter | Accepted | Site |
 | [019](#adr-019-one-accent-colour-with-a-separate-text-shade-for-light-backgrounds) | One accent colour, with a separate text shade for light backgrounds | Accepted | Site |
+| [020](#adr-020-real-and-synthetic-data-are-separate-classes-reported-separately) | Real and synthetic data are separate classes, reported separately | Accepted | Data |
 
 ---
 
@@ -748,3 +749,52 @@ Two tokens to keep in sync (`--color-accent`, `--color-accent-ink`).
 ### Revisit when
 A brand identity is defined, or user testing shows orange reads as a warning state in the app's risk views.
 That is a real risk in Phase 2, where orange may need to be reserved for "at risk".
+
+---
+
+## ADR-020: Real and synthetic data are separate classes, reported separately
+**Date:** 2026-12-10   **Status:** Accepted
+**Phase / Area:** Data
+
+### Context
+The models need RFIs with trades, open and close dates, and schedule links. Public bid packages routinely
+publish spec books, drawing sets and addenda answering bidder questions. Construction-phase RFI logs with
+dates are rarely public. Records requests to three agencies (Decision D2 in
+[docs/PHASE2_PLAN.md](docs/PHASE2_PLAN.md)) may add one or two projects, but they take weeks and may never
+arrive. Without enough data, the survival, Monte Carlo and matcher pipelines can't be built or tested at
+realistic scale. Without a hard line between data classes, any result could quietly be a synthetic one.
+
+### Decision
+Data comes in two classes:
+- **Real:** public documents and logs, each recorded in `DATA_SOURCES.md`.
+- **Synthetic:** generated from a real project's spec sections and sheets by a seeded, versioned generator.
+
+Every row carries `is_synthetic`, and synthetic rows also carry the generator version. Every metric is
+computed and reported separately for real and for synthetic data. Only real-data metrics are published
+as results; a synthetic metric is always labelled "pipeline check, synthetic data". If the real data for
+a metric is thin, the metric is published with a "limited" label and its sample size.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| Two labelled classes, reported separately (chosen) | Every pipeline can be built now; every published number is traceable to real data | — |
+| Real data only | Nothing synthetic to explain | Survival, Monte Carlo and the matcher would have little or nothing to train or test on until records requests arrive, so most of Phase 2 would block on outside agencies |
+| Mix real and synthetic, report blended metrics | Largest training set; one number per metric | A blended number can't be interpreted, and the generator's assumptions would leak into "results". That is invented data by another name |
+| Wait for records requests before building | Cleanest data story | Timelines are outside our control; the plan must not block on them (D2) |
+
+### Why this option wins
+It lets the engineering proceed at full scale while keeping the evaluation honest. Training on synthetic
+data is allowed (for example, to pre-train the matcher), but the test sets that produce published numbers
+are real-only. The split also gives interviewers a direct answer to "how do you know these numbers are
+real?"
+
+### Trade-offs we accept
+- Two of everything in the reports.
+- Synthetic distributions reflect the generator's assumptions, which will be documented in ADR-025, not
+  observed construction behaviour.
+- Real-data survival evaluation may stay small and labelled "limited".
+
+### Revisit when
+Real dated RFI logs cover at least three projects and 500 closed RFIs. Then synthetic data drops to a
+pipeline-test fixture and stops being used for training.
+
