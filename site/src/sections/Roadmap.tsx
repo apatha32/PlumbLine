@@ -1,6 +1,14 @@
 import { roadmap, type Status } from '../content'
+import { ArrowIcon } from '../components/Buttons'
+import { milestones, type MilestoneStatus } from '../lib/snapshots'
 import { MaskReveal } from '../components/MaskReveal'
 import { SectionHeader } from '../components/SectionHeader'
+
+const fromMilestone: Record<MilestoneStatus, Status> = { done: 'Shipped', in_progress: 'In progress', planned: 'Planned' }
+const statusOf = (item: (typeof roadmap.items)[number]): Status => {
+  const m = item.milestone ? milestones.milestones.find((x) => x.id === item.milestone) : undefined
+  return m ? fromMilestone[m.status] : (item.status ?? 'Planned')
+}
 
 const chip: Record<Status, string> = {
   Shipped: 'bg-accent text-ink',
@@ -22,6 +30,17 @@ export function Roadmap() {
         />
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
+            <a
+              href={`${import.meta.env.BASE_URL}dashboard/`}
+              data-reveal
+              className="glass glass-spec group mb-6 flex items-center justify-between gap-4 rounded-3xl p-5 transition-colors hover:bg-white/5"
+            >
+              <span>
+                <span className="block text-lg font-semibold tracking-tight">{roadmap.dashboardCta}</span>
+                <span className="mt-1 block text-sm leading-relaxed text-mute">{roadmap.dashboardNote}</span>
+              </span>
+              <ArrowIcon className="size-5 shrink-0 text-accent transition-transform group-hover:translate-x-1" />
+            </a>
             <MaskReveal
               image="framer"
               sizes="(min-width: 1024px) 480px, 100vw"
@@ -31,27 +50,30 @@ export function Roadmap() {
           </div>
           <ol className="relative lg:col-span-7">
             <span aria-hidden className="absolute top-2 bottom-2 left-[7px] w-px bg-white/12" />
-            {roadmap.items.map((item, i) => (
+            {roadmap.items.map((item) => {
+              const status = statusOf(item)
+              return (
               <li key={item.title} data-reveal className="relative grid grid-cols-[1fr_auto] gap-x-4 pb-10 pl-10 last:pb-0">
                 <span
                   aria-hidden
                   className={`absolute top-1.5 left-0 size-[15px] rounded-full border ${
-                    item.status === 'Shipped' ? 'border-accent bg-accent' : item.status === 'In progress' ? 'border-accent bg-ink' : 'border-white/25 bg-ink'
+                    status === 'Shipped' ? 'border-accent bg-accent' : status === 'In progress' ? 'border-accent bg-ink' : 'border-white/25 bg-ink'
                   }`}
                 />
                 <div>
-                  <p className="label text-[0.65rem] text-mute">M{String(i).padStart(2, '0')}</p>
+                  <p className="label text-[0.65rem] text-mute">{item.milestone ?? 'Phase 1'}</p>
                   <h3 className="mt-1 text-2xl font-semibold tracking-tight">{item.title}</h3>
                   <p className="mt-2 max-w-md leading-relaxed text-mute">{item.detail}</p>
                 </div>
-                <span className={`label h-fit rounded-full px-2.5 py-1 text-[0.65rem] whitespace-nowrap ${chip[item.status]}`}>
-                  {item.status === 'In progress' && (
+                <span className={`label h-fit rounded-full px-2.5 py-1 text-[0.65rem] whitespace-nowrap ${chip[status]}`}>
+                  {status === 'In progress' && (
                     <span aria-hidden className="mr-1.5 inline-block size-1.5 animate-pulse rounded-full bg-accent align-middle" />
                   )}
-                  {item.status}
+                  {status}
                 </span>
               </li>
-            ))}
+              )
+            })}
           </ol>
         </div>
       </div>

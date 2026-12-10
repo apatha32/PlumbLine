@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { dividers } from './content'
-import { initReveals, initSmoothScroll, ScrollTrigger } from './lib/motion'
+import { initCharts, initReveals, initSmoothScroll, ScrollTrigger } from './lib/motion'
+import { BuildStatus } from './sections/BuildStatus'
 import { Architecture } from './sections/Architecture'
 import { Divider } from './sections/Divider'
 import { Evaluation } from './sections/Evaluation'
@@ -18,9 +19,11 @@ export default function App() {
   useLayoutEffect(() => {
     const stopScroll = initSmoothScroll()
     const stopReveals = main.current ? initReveals(main.current) : () => {}
+    const stopCharts = main.current ? initCharts(main.current) : () => {}
     // web fonts change line heights: re-measure pins and triggers once they land
     document.fonts.ready.then(() => ScrollTrigger.refresh())
     return () => {
+      stopCharts()
       stopReveals()
       stopScroll()
     }
@@ -31,6 +34,7 @@ export default function App() {
       <Nav />
       <main id="main" ref={main}>
         <Hero />
+        <BuildStatus />
         <Problem />
         <Divider image="steel" caption={dividers.steel.caption} statement={dividers.steel.statement} />
         <Pipeline />

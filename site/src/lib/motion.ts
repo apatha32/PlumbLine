@@ -57,3 +57,48 @@ export function initReveals(root: HTMLElement) {
 
   return () => ctx.revert()
 }
+
+/**
+ * Chart motion for the Build Dashboard and the launch page's status strip:
+ * - [data-grow] bars grow from their baseline (scaleX from 0) when the chart scrolls in.
+ * - [data-count] numbers count up to their final value, which is already in the markup
+ *   (so no-JS readers and screen readers see the real number; the animated copy is aria-hidden).
+ * Reduced motion: nothing moves; final values render as-is.
+ */
+export function initCharts(root: HTMLElement) {
+  if (prefersReducedMotion()) return () => {}
+  const fmt = new Intl.NumberFormat('en-US')
+
+  const ctx = gsap.context(() => {
+    gsap.utils.toArray<HTMLElement>('[data-grow]').forEach((bar) => {
+      gsap.from(bar, {
+        scaleX: 0,
+        transformOrigin: 'left center',
+        duration: 1.1,
+        ease: 'power3.out',
+        delay: Number(bar.dataset.growDelay ?? 0),
+        scrollTrigger: { trigger: bar, start: 'top 92%', once: true },
+      })
+    })
+    gsap.utils.toArray<HTMLElement>('[data-count]').forEach((el) => {
+      const target = Number(el.dataset.count)
+      if (!Number.isFinite(target)) return
+      const decimals = Number(el.dataset.decimals ?? 0)
+      const state = { v: 0 }
+      const render = () => {
+        el.textContent = decimals ? state.v.toFixed(decimals) : fmt.format(Math.round(state.v))
+      }
+      render()
+      gsap.to(state, {
+        v: target,
+        duration: 1.6,
+        ease: 'power2.out',
+        onUpdate: render,
+        onComplete: render,
+        scrollTrigger: { trigger: el, start: 'top 95%', once: true },
+      })
+    })
+  }, root)
+
+  return () => ctx.revert()
+}

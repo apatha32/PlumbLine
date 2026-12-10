@@ -12,6 +12,7 @@
   --color-line: rgb(255 255 255 / 0.09);
   --color-accent: #ff6a13; /* safety orange: 6.9:1 on ink. Decorative only on paper. */
   --color-accent-ink: #b84600; /* accent darkened for text on paper: 4.7:1 */
+  --color-chart-mute: #6b6b70; /* third chart series on ink; validated with paper-2 and accent (dataviz validator, dark) */
 
   --font-sans: 'Inter Tight Variable', ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;

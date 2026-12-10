@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "schema_version": 1,
+    "generated_at": "2026-12-10T23:10:08+00:00",
+    "commit": "b5d30bb1edaade1163dadd2e7834d777155b566c"
+  },
+  "prelabels_sealed": true,
+  "targets": [
+    {
+      "id": "overlap",
+      "name": "Blind overlap set",
+      "unit": "questions labelled",
+      "done": 0,
+      "target": 45,
+      "milestone": "M1",
+      "note": "Decision D4 asks for 50; 45 real bid questions exist, so the overlap set is all of them."
+    },
+    {
+      "id": "retrieval",
+      "name": "Labelled retrieval questions",
+      "unit": "real questions",
+      "done": 0,
+      "target": 100,
+      "milestone": "M2",
+      "note": "45 real questions exist today; M2 adds sources to reach 100."
+    },
+    {
+      "id": "links",
+      "name": "RFI→activity links",
+      "unit": "links",
+      "done": 0,
+      "target": 300,
+      "milestone": "M4",
+      "note": "Starts with the schedule layer."
+    },
+    {
+      "id": "ocr",
+      "name": "Hand-transcribed OCR pages",
+      "unit": "pages",
+      "done": 4,
+      "target": 30,
+      "milestone": "M1",
+      "note": "4 real scans, transcribed by Claude and not yet verified by a person. 28 more pages are scored against their own text layer."
+    }
+  ],
+  "agreement": null
+}

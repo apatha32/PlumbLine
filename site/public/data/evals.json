@@ -1,0 +1,189 @@
+{
+  "meta": {
+    "schema_version": 1,
+    "generated_at": "2026-12-10T23:10:08+00:00",
+    "commit": "b5d30bb1edaade1163dadd2e7834d777155b566c"
+  },
+  "metrics": [
+    {
+      "id": "ocr",
+      "name": "OCR word F1 and character error rate",
+      "compare": "Tesseract vs. docTR, on 28 real pages with simulated scan damage and 4 real scans",
+      "target": null,
+      "milestone": "M1",
+      "results_href": "https://github.com/apatha32/PlumbLine/blob/main/evals/ocr/results.json",
+      "result": {
+        "kind": "comparison",
+        "rows": [
+          {
+            "set": "A",
+            "pages": 8,
+            "label": "drawing sets, simulated scan damage",
+            "engine": "docTR",
+            "cer": 0.7558,
+            "word_f1": 0.3863,
+            "ids_found": 7,
+            "ids_total": 15,
+            "seconds_per_page": 8.45
+          },
+          {
+            "set": "A",
+            "pages": 8,
+            "label": "drawing sets, simulated scan damage",
+            "engine": "Tesseract",
+            "cer": 0.6504,
+            "word_f1": 0.6582,
+            "ids_found": 11,
+            "ids_total": 15,
+            "seconds_per_page": 4.62
+          },
+          {
+            "set": "A",
+            "pages": 20,
+            "label": "spec books, simulated scan damage",
+            "engine": "docTR",
+            "cer": 0.066,
+            "word_f1": 0.9759,
+            "ids_found": 18,
+            "ids_total": 18,
+            "seconds_per_page": 17.87
+          },
+          {
+            "set": "A",
+            "pages": 20,
+            "label": "spec books, simulated scan damage",
+            "engine": "Tesseract",
+            "cer": 0.0849,
+            "word_f1": 0.9687,
+            "ids_found": 18,
+            "ids_total": 18,
+            "seconds_per_page": 1.84
+          },
+          {
+            "set": "B",
+            "pages": 4,
+            "label": "Real scans",
+            "engine": "docTR",
+            "cer": 0.0552,
+            "word_f1": 0.9705,
+            "ids_found": null,
+            "ids_total": 0,
+            "seconds_per_page": 26.83
+          },
+          {
+            "set": "B",
+            "pages": 4,
+            "label": "Real scans",
+            "engine": "Tesseract",
+            "cer": 0.0081,
+            "word_f1": 0.972,
+            "ids_found": null,
+            "ids_total": 0,
+            "seconds_per_page": 1.58
+          }
+        ],
+        "chosen": "Tesseract",
+        "adr": "015"
+      }
+    },
+    {
+      "id": "retrieval",
+      "name": "Retrieval recall@5 and MRR",
+      "compare": "hybrid vs. vector-only and BM25-only, on 100+ real questions",
+      "target": null,
+      "milestone": "M2",
+      "results_href": null,
+      "result": null
+    },
+    {
+      "id": "routing",
+      "name": "Routing accuracy / macro-F1",
+      "compare": "vs. a zero-shot LLM baseline",
+      "target": null,
+      "milestone": "M3",
+      "results_href": null,
+      "result": null
+    },
+    {
+      "id": "conformal",
+      "name": "Conformal coverage",
+      "compare": "router prediction sets vs. a raw-softmax threshold, on holdout",
+      "target": "90% ± 2 pts",
+      "milestone": "M3",
+      "results_href": null,
+      "result": null
+    },
+    {
+      "id": "cindex",
+      "name": "Time-to-close C-index",
+      "compare": "vs. Kaplan–Meier by trade",
+      "target": null,
+      "milestone": "M3",
+      "results_href": null,
+      "result": null
+    },
+    {
+      "id": "ibs",
+      "name": "Integrated Brier score",
+      "compare": "time-to-close curves vs. Kaplan–Meier; lower is better",
+      "target": null,
+      "milestone": "M3",
+      "results_href": null,
+      "result": null
+    },
+    {
+      "id": "co_ece",
+      "name": "Change-order risk calibration (ECE)",
+      "compare": "calibrated probabilities vs. raw scores",
+      "target": null,
+      "milestone": "M3",
+      "results_href": null,
+      "result": null
+    },
+    {
+      "id": "matcher",
+      "name": "Matcher recall@5, MRR and precision@1",
+      "compare": "RFI→activity, vs. embedding-only and rules-only",
+      "target": null,
+      "milestone": "M4",
+      "results_href": null,
+      "result": null
+    },
+    {
+      "id": "slip_ece",
+      "name": "Slip-probability calibration (ECE)",
+      "compare": "Monte Carlo odds vs. realized slips",
+      "target": null,
+      "milestone": "M4",
+      "results_href": null,
+      "result": null
+    },
+    {
+      "id": "cp_recall",
+      "name": "Critical-path RFI recall",
+      "compare": "on RFIs that block critical activities",
+      "target": null,
+      "milestone": "M4",
+      "results_href": null,
+      "result": null
+    },
+    {
+      "id": "mc_runtime",
+      "name": "Simulation runtime",
+      "compare": "2,000 activities × 5,000 runs, checked in CI",
+      "target": "< 10 s",
+      "milestone": "M4",
+      "results_href": null,
+      "result": null
+    },
+    {
+      "id": "citation",
+      "name": "Citation precision",
+      "compare": "on drafted answers; uncited claims never reach approval",
+      "target": null,
+      "milestone": "M5",
+      "results_href": null,
+      "result": null
+    }
+  ]
+}

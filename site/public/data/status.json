@@ -1,0 +1,27 @@
+{
+  "meta": {
+    "schema_version": 1,
+    "generated_at": "2026-12-10T23:10:08+00:00",
+    "commit": "b5d30bb1edaade1163dadd2e7834d777155b566c"
+  },
+  "current_milestone": "M2",
+  "current_title": "Knowledge base",
+  "done": [
+    "M0",
+    "M1"
+  ],
+  "headline": [
+    {
+      "label": "Pages ingested from public bid packages",
+      "value": 2962
+    },
+    {
+      "label": "Spec sections segmented",
+      "value": 291
+    },
+    {
+      "label": "Real bidder questions with answers",
+      "value": 45
+    }
+  ]
+}

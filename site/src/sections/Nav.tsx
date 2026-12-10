@@ -3,7 +3,18 @@ import { nav, site } from '../content'
 import { GitHubIcon } from '../components/Buttons'
 import { Wordmark } from '../components/Wordmark'
 
-export function Nav() {
+type NavLink = { label: string; href: string; current?: boolean }
+
+/** Shared by the launch page and the Build Dashboard; each passes its own links. */
+export function Nav({
+  links = nav.links,
+  homeHref = '#top',
+  homeLabel = 'Plumbline, back to top',
+}: {
+  links?: readonly NavLink[]
+  homeHref?: string
+  homeLabel?: string
+}) {
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
@@ -23,15 +34,18 @@ export function Nav() {
       </a>
       <nav aria-label="Primary" className="glass mx-auto max-w-6xl rounded-full bg-ink/70">
         <div className="flex h-14 items-center justify-between gap-4 pr-2 pl-4 md:pl-5">
-          <a href="#top" aria-label="Plumbline, back to top" className="rounded-full">
+          <a href={homeHref} aria-label={homeLabel} className="rounded-full">
             <Wordmark />
           </a>
           <ul className="hidden items-center gap-1 lg:flex">
-            {nav.links.map((l) => (
+            {links.map((l) => (
               <li key={l.href}>
                 <a
                   href={l.href}
-                  className="rounded-full px-3 py-2 text-sm text-mute transition-colors hover:bg-white/5 hover:text-paper"
+                  aria-current={l.current ? 'page' : undefined}
+                  className={`rounded-full px-3 py-2 text-sm transition-colors hover:bg-white/5 hover:text-paper ${
+                    l.current ? 'text-paper' : 'text-mute'
+                  }`}
                 >
                   {l.label}
                 </a>
@@ -67,10 +81,11 @@ export function Nav() {
       {open && (
         <div id="mobile-menu" className="glass mx-auto mt-2 max-w-6xl rounded-3xl bg-ink/85 p-2 lg:hidden">
           <ul>
-            {nav.links.map((l) => (
+            {links.map((l) => (
               <li key={l.href}>
                 <a
                   href={l.href}
+                  aria-current={l.current ? 'page' : undefined}
                   onClick={() => setOpen(false)}
                   className="flex items-center justify-between rounded-2xl px-4 py-3 text-paper hover:bg-white/5"
                 >

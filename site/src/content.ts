@@ -24,6 +24,7 @@ export const nav = {
     { label: 'Architecture', href: '#architecture' },
     { label: 'Evaluation', href: '#evaluation' },
     { label: 'Build log', href: '#build-log' },
+    { label: 'Build Dashboard', href: `${import.meta.env.BASE_URL}dashboard/` },
   ],
   githubLabel: 'GitHub',
 }
@@ -221,19 +222,33 @@ export const roadmap = {
   sheet: 'G-001',
   headlineLines: ['Built in the open,', 'one milestone at a time.'],
   photoCaption: 'Div 06 · Wood framing',
+  dashboardCta: 'Open the Build Dashboard',
+  dashboardNote: 'Data quality, decisions, labelling and evals, regenerated from the repo with every milestone.',
+  // Status for items with a milestone comes from docs/milestones.json via the build snapshot
+  // (src/lib/snapshots.ts), so this list can't drift from the dashboard. `status` is only used
+  // for the launch page itself, which predates the milestone plan.
   items: [
-    { title: 'Launch page', detail: 'This page, deployed to GitHub Pages.', status: 'Shipped' as Status },
-    { title: 'Data collection & cleaning', detail: 'Public bid packages (spec books, drawing sets, addenda with bidder Q&A) with usage terms recorded, a data-quality report, and synthetic RFI logs labeled as synthetic.', status: 'Shipped' as Status },
-    { title: 'Knowledge base', detail: 'Chunks by spec section and sheet in pgvector, with provenance on every chunk.', status: 'Planned' as Status },
-    { title: 'Models', detail: 'Baselines first, then conformal trade routing and change-order risk with model cards.', status: 'Planned' as Status },
-    { title: 'Survival models', detail: 'Time-to-close curves that handle still-open RFIs, scored against a Kaplan–Meier baseline.', status: 'Planned' as Status },
-    { title: 'Schedule linkage', detail: 'XER / XML parsing, critical-path computation and float impact.', status: 'Planned' as Status },
-    { title: 'Learned linking', detail: 'A ranker that matches RFIs to schedule activities, trained on hand-labeled links.', status: 'Planned' as Status },
-    { title: 'Monte Carlo risk engine', detail: 'Slip probabilities per activity and a completion-date distribution per project.', status: 'Planned' as Status },
-    { title: 'Agent', detail: 'Cited drafts, routing explanations and the weekly at-risk brief.', status: 'Planned' as Status },
-    { title: 'App & live demo', detail: 'Next.js dashboard on Vercel. The Live Demo button turns on here.', status: 'Planned' as Status },
-    { title: 'Production ML loop', detail: 'Feedback capture, weekly retraining with promotion gates, drift and coverage monitoring.', status: 'Planned' as Status },
-  ],
+    { title: 'Launch page', detail: 'This page, deployed to GitHub Pages.', milestone: null, status: 'Shipped' as Status },
+    { title: 'Foundations', detail: 'uv workspace, SQL migrations, CI against a real Postgres, and a hard budget guard on every Claude call.', milestone: 'M0' },
+    { title: 'Data collection & cleaning', detail: 'Public bid packages (spec books, drawing sets, addenda with bidder Q&A) with usage terms recorded, a data-quality report, and synthetic RFI logs labeled as synthetic.', milestone: 'M1' },
+    { title: 'Knowledge base', detail: 'Chunks by spec section and sheet in pgvector, with provenance on every chunk.', milestone: 'M2' },
+    { title: 'Models', detail: 'Baselines first, then conformal trade routing and change-order risk with model cards.', milestone: 'M3' },
+    { title: 'Survival models', detail: 'Time-to-close curves that handle still-open RFIs, scored against a Kaplan–Meier baseline.', milestone: 'M3' },
+    { title: 'Schedule linkage', detail: 'XER / XML parsing, critical-path computation and float impact.', milestone: 'M4' },
+    { title: 'Learned linking', detail: 'A ranker that matches RFIs to schedule activities, trained on hand-labeled links.', milestone: 'M4' },
+    { title: 'Monte Carlo risk engine', detail: 'Slip probabilities per activity and a completion-date distribution per project.', milestone: 'M4' },
+    { title: 'Agent', detail: 'Cited drafts, routing explanations and the weekly at-risk brief.', milestone: 'M5' },
+    { title: 'App & live demo', detail: 'Next.js dashboard on Vercel. The Live Demo button turns on here.', milestone: 'M6' },
+    { title: 'Production ML loop', detail: 'Feedback capture, weekly retraining with promotion gates, drift and coverage monitoring.', milestone: 'M7' },
+  ] as { title: string; detail: string; milestone: string | null; status?: Status }[],
+}
+
+export const buildStatus = {
+  label: 'Live build status',
+  current: 'Next up',
+  updated: 'Updated',
+  cta: 'Build Dashboard',
+  note: 'Counts from the real bid packages, regenerated from the repo.',
 }
 
 export const footer = {

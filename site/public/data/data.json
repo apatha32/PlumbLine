@@ -1,0 +1,415 @@
+{
+  "meta": {
+    "schema_version": 1,
+    "generated_at": "2026-12-10T23:10:08+00:00",
+    "commit": "b5d30bb1edaade1163dadd2e7834d777155b566c"
+  },
+  "report": {
+    "generated": "2026-12-10",
+    "href": "https://github.com/apatha32/PlumbLine/blob/main/docs/data_quality/M1.md"
+  },
+  "source": {
+    "publisher": "Washington State Parks and Recreation Commission",
+    "listing_url": "https://parks.wa.gov/about/contact-us/contracting-opportunities/construction-projects"
+  },
+  "real": {
+    "projects": [
+      {
+        "code": "EW-C6623",
+        "name": "Ginkgo Petrified Forest State Park – Interpretive Center HVAC & Re-roof",
+        "files": 4,
+        "documents": {
+          "addendum": 1,
+          "bid_result": 1,
+          "drawing_set": 1,
+          "spec_book": 1
+        },
+        "pages": 313,
+        "methods": {
+          "text_layer": 300,
+          "ocr": 13,
+          "blank": 0
+        },
+        "junk_text_layer": 0,
+        "ocr_confidence_mean": 0.727,
+        "pii_redactions": 143,
+        "sections": 33,
+        "contents": {
+          "has_contents_page": false,
+          "entries": 0,
+          "found": 0
+        },
+        "page_counts": {
+          "compared": 0,
+          "agree": 0
+        },
+        "sheets": {
+          "pages": 14,
+          "unresolved": 0
+        },
+        "questions": 7,
+        "references": {
+          "total": 0,
+          "resolved": 0
+        }
+      },
+      {
+        "code": "EW-C7713",
+        "name": "Sun Lakes-Dry Falls State Park – Visitor Center Renovation",
+        "files": 4,
+        "documents": {
+          "addendum": 1,
+          "bid_result": 1,
+          "drawing_set": 1,
+          "spec_book": 1
+        },
+        "pages": 1177,
+        "methods": {
+          "text_layer": 1005,
+          "ocr": 172,
+          "blank": 0
+        },
+        "junk_text_layer": 0,
+        "ocr_confidence_mean": 0.909,
+        "pii_redactions": 177,
+        "sections": 114,
+        "contents": {
+          "has_contents_page": true,
+          "entries": 112,
+          "found": 110
+        },
+        "page_counts": {
+          "compared": 111,
+          "agree": 110
+        },
+        "sheets": {
+          "pages": 89,
+          "unresolved": 3
+        },
+        "questions": 14,
+        "references": {
+          "total": 7,
+          "resolved": 6
+        }
+      },
+      {
+        "code": "SW-C1124",
+        "name": "Cape Disappointment State Park – Welcome Center Improvements",
+        "files": 7,
+        "documents": {
+          "addendum": 4,
+          "bid_result": 1,
+          "drawing_set": 1,
+          "spec_book": 1
+        },
+        "pages": 1168,
+        "methods": {
+          "text_layer": 1145,
+          "ocr": 22,
+          "blank": 1
+        },
+        "junk_text_layer": 0,
+        "ocr_confidence_mean": 0.818,
+        "pii_redactions": 177,
+        "sections": 117,
+        "contents": {
+          "has_contents_page": true,
+          "entries": 118,
+          "found": 117
+        },
+        "page_counts": {
+          "compared": 117,
+          "agree": 115
+        },
+        "sheets": {
+          "pages": 122,
+          "unresolved": 3
+        },
+        "questions": 4,
+        "references": {
+          "total": 3,
+          "resolved": 3
+        }
+      },
+      {
+        "code": "SW-C1831",
+        "name": "Anderson Lake State Park – New Day Use & Trail Development",
+        "files": 5,
+        "documents": {
+          "addendum": 2,
+          "bid_result": 1,
+          "drawing_set": 1,
+          "spec_book": 1
+        },
+        "pages": 304,
+        "methods": {
+          "text_layer": 304,
+          "ocr": 0,
+          "blank": 0
+        },
+        "junk_text_layer": 0,
+        "ocr_confidence_mean": null,
+        "pii_redactions": 123,
+        "sections": 27,
+        "contents": {
+          "has_contents_page": true,
+          "entries": 33,
+          "found": 26
+        },
+        "page_counts": {
+          "compared": 26,
+          "agree": 26
+        },
+        "sheets": {
+          "pages": 51,
+          "unresolved": 1
+        },
+        "questions": 20,
+        "references": {
+          "total": 22,
+          "resolved": 22
+        }
+      }
+    ],
+    "totals": {
+      "files": 20,
+      "pages": 2962,
+      "text_layer": 2754,
+      "ocr": 207,
+      "blank": 1,
+      "pii_redactions": 620,
+      "sections": 291,
+      "questions": 45,
+      "references": 32,
+      "references_resolved": 31,
+      "issues": 18
+    },
+    "redaction_audit": {
+      "old_pattern_matches": 463,
+      "new_pattern_matches": 350,
+      "dropped": 113,
+      "dropped_by_kind": {
+        "other digit run": 4,
+        "station label": 1,
+        "survey coordinate": 108
+      },
+      "added": 0,
+      "scope": "text layer of every page in wa_state_parks.json (2962 pages); OCR'd pages excluded",
+      "review": "Every dropped match was read in context on 2026-12-10 (by Claude): none was a phone number. Every phone number the old pattern caught is still caught."
+    },
+    "duplicates": {
+      "across_projects": 75,
+      "addendum_and_spec_book": 21,
+      "only_in_spec_books": 56,
+      "page_texts_in_more_than_one_document": 77
+    },
+    "issues": [
+      {
+        "id": 1,
+        "detail": "no contents page found; sections come from page headers only",
+        "document": "EW-C6623 Ginkgo-IC HVAC & Re‑Roof-Specs",
+        "page": null,
+        "project": "EW-C6623",
+        "type": "No contents page"
+      },
+      {
+        "id": 2,
+        "detail": "01 30 00 Submittal Procedures",
+        "document": "EW-C7713 Sun Lakes-Visitor Center Renovation-Specs",
+        "page": 3,
+        "project": "EW-C7713",
+        "type": "Listed in contents, missing from book"
+      },
+      {
+        "id": 3,
+        "detail": "23 05 53 Identification for HVAC Piping and Equipment",
+        "document": "EW-C7713 Sun Lakes-Visitor Center Renovation-Specs",
+        "page": 5,
+        "project": "EW-C7713",
+        "type": "Listed in contents, missing from book"
+      },
+      {
+        "id": 4,
+        "detail": "01 33 00 SUBMITTAL PROCEDURES",
+        "document": "EW-C7713 Sun Lakes-Visitor Center Renovation-Specs",
+        "page": 384,
+        "project": "EW-C7713",
+        "type": "In book, not in contents"
+      },
+      {
+        "id": 5,
+        "detail": "01 41 00 REGULATORY REQUIREMENTS",
+        "document": "EW-C7713 Sun Lakes-Visitor Center Renovation-Specs",
+        "page": 409,
+        "project": "EW-C7713",
+        "type": "In book, not in contents"
+      },
+      {
+        "id": 6,
+        "detail": "08 00 00 DOOR SCHEDULE",
+        "document": "EW-C7713 Sun Lakes-Visitor Center Renovation-Specs",
+        "page": 660,
+        "project": "EW-C7713",
+        "type": "In book, not in contents"
+      },
+      {
+        "id": 7,
+        "detail": "23 05 93: running head says 22 05 93; heading and contents say 23 05 93",
+        "document": "EW-C7713 Sun Lakes-Visitor Center Renovation-Specs",
+        "page": "857-868",
+        "project": "EW-C7713",
+        "type": "Header disagrees with heading"
+      },
+      {
+        "id": 8,
+        "detail": "26 51 00 Lighting",
+        "document": "SW-C1124 Dape D-Welcome Center Imprv-Specs_0",
+        "page": 9,
+        "project": "SW-C1124",
+        "type": "Listed in contents, missing from book"
+      },
+      {
+        "id": 9,
+        "detail": "31 11 00 Site Clearing",
+        "document": "SW-C1831 Anderson Lake New Day Use & Trail Dev-Specs",
+        "page": 4,
+        "project": "SW-C1831",
+        "type": "Listed in contents, missing from book"
+      },
+      {
+        "id": 10,
+        "detail": "32 00 00 Exterior Improvement General Requirements",
+        "document": "SW-C1831 Anderson Lake New Day Use & Trail Dev-Specs",
+        "page": 4,
+        "project": "SW-C1831",
+        "type": "Listed in contents, missing from book"
+      },
+      {
+        "id": 11,
+        "detail": "32 01 18 Utility Trench Repairs (Gravel/Pavement)",
+        "document": "SW-C1831 Anderson Lake New Day Use & Trail Dev-Specs",
+        "page": 4,
+        "project": "SW-C1831",
+        "type": "Listed in contents, missing from book"
+      },
+      {
+        "id": 12,
+        "detail": "32 11 00 Base Courses",
+        "document": "SW-C1831 Anderson Lake New Day Use & Trail Dev-Specs",
+        "page": 4,
+        "project": "SW-C1831",
+        "type": "Listed in contents, missing from book"
+      },
+      {
+        "id": 13,
+        "detail": "32 12 16 Asphalt Paving",
+        "document": "SW-C1831 Anderson Lake New Day Use & Trail Dev-Specs",
+        "page": 4,
+        "project": "SW-C1831",
+        "type": "Listed in contents, missing from book"
+      },
+      {
+        "id": 14,
+        "detail": "32 17 13 Parking Bumpers",
+        "document": "SW-C1831 Anderson Lake New Day Use & Trail Dev-Specs",
+        "page": 4,
+        "project": "SW-C1831",
+        "type": "Listed in contents, missing from book"
+      },
+      {
+        "id": 15,
+        "detail": "32 20 00 Signage",
+        "document": "SW-C1831 Anderson Lake New Day Use & Trail Dev-Specs",
+        "page": 4,
+        "project": "SW-C1831",
+        "type": "Listed in contents, missing from book"
+      },
+      {
+        "id": 16,
+        "detail": "31 10 00 SITE CLEARING",
+        "document": "SW-C1831 Anderson Lake New Day Use & Trail Dev-Specs",
+        "page": 213,
+        "project": "SW-C1831",
+        "type": "In book, not in contents"
+      },
+      {
+        "id": 17,
+        "detail": "year typo: stated 2025-02-13, page dates 2026-02-12",
+        "document": "EW-C7713 Sun Lakes-Visitor Center Renovation-Addendum1",
+        "page": 1,
+        "project": "EW-C7713",
+        "type": "Addendum date repaired"
+      },
+      {
+        "id": 18,
+        "detail": "A1-Q14 cites 05 73 16, which is not in this project's documents",
+        "document": "EW-C7713 Sun Lakes-Visitor Center Renovation-Addendum1",
+        "page": 11,
+        "project": "EW-C7713",
+        "type": "Reference to a section or sheet not in the documents"
+      }
+    ]
+  },
+  "synthetic": {
+    "generator_version": "synth-rfi-v1",
+    "seed": 2026,
+    "projects": [
+      {
+        "twin_of": "EW-C6623",
+        "name": "Ginkgo Petrified Forest State Park – Interpretive Center HVAC & Re-roof",
+        "rfis": 27,
+        "open_at_export": 3,
+        "raw_rows": 27,
+        "rows_after_cleaning": 27,
+        "duplicates_removed": 0,
+        "dates_repaired": 23,
+        "trades_filled_from_section": 2,
+        "opened_exact": 27,
+        "closed_exact": 27,
+        "trade_exact": 27
+      },
+      {
+        "twin_of": "EW-C7713",
+        "name": "Sun Lakes-Dry Falls State Park – Visitor Center Renovation",
+        "rfis": 97,
+        "open_at_export": 1,
+        "raw_rows": 102,
+        "rows_after_cleaning": 97,
+        "duplicates_removed": 5,
+        "dates_repaired": 91,
+        "trades_filled_from_section": 2,
+        "opened_exact": 97,
+        "closed_exact": 97,
+        "trade_exact": 97
+      },
+      {
+        "twin_of": "SW-C1124",
+        "name": "Cape Disappointment State Park – Welcome Center Improvements",
+        "rfis": 81,
+        "open_at_export": 7,
+        "raw_rows": 82,
+        "rows_after_cleaning": 81,
+        "duplicates_removed": 1,
+        "dates_repaired": 60,
+        "trades_filled_from_section": 1,
+        "opened_exact": 81,
+        "closed_exact": 81,
+        "trade_exact": 81
+      },
+      {
+        "twin_of": "SW-C1831",
+        "name": "Anderson Lake State Park – New Day Use & Trail Development",
+        "rfis": 17,
+        "open_at_export": 1,
+        "raw_rows": 17,
+        "rows_after_cleaning": 17,
+        "duplicates_removed": 0,
+        "dates_repaired": 15,
+        "trades_filled_from_section": 1,
+        "opened_exact": 17,
+        "closed_exact": 17,
+        "trade_exact": 17
+      }
+    ]
+  }
+}

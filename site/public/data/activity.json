@@ -1,0 +1,174 @@
+{
+  "meta": {
+    "schema_version": 1,
+    "generated_at": "2026-12-10T23:10:08+00:00",
+    "commit": "b5d30bb1edaade1163dadd2e7834d777155b566c"
+  },
+  "groups": [
+    {
+      "milestone": "M1",
+      "commits": [
+        {
+          "sha": "b5d30bb",
+          "date": "2026-12-10",
+          "subject": "M1 exit: data-quality report, real and synthetic apart; build log moves to Shipped",
+          "href": "https://github.com/apatha32/PlumbLine/commit/b5d30bb1edaade1163dadd2e7834d777155b566c"
+        },
+        {
+          "sha": "dbf760d",
+          "date": "2026-12-10",
+          "subject": "Seal Claude's pre-labels for the 45 real bid questions (ADR-028)",
+          "href": "https://github.com/apatha32/PlumbLine/commit/dbf760dcd95299a419ed90384dcfa8165d7ec2bf"
+        },
+        {
+          "sha": "869563e",
+          "date": "2026-12-10",
+          "subject": "M1 fixes: phone redaction spared survey coordinates; clean titles; sheet ids compare loosely",
+          "href": "https://github.com/apatha32/PlumbLine/commit/869563e0a43cfe646226d9143921c75f5598f867"
+        },
+        {
+          "sha": "ffca27a",
+          "date": "2026-12-10",
+          "subject": "M1: labelling guide and protocol, before any labelling (ADR-028)",
+          "href": "https://github.com/apatha32/PlumbLine/commit/ffca27afe3eb8719968203947a11c08ee8fda368"
+        },
+        {
+          "sha": "86bd596",
+          "date": "2026-12-10",
+          "subject": "M1: synthetic RFI logs v1 on real project structure (ADR-025)",
+          "href": "https://github.com/apatha32/PlumbLine/commit/86bd596044ae4309d7a21b03fec9a7a73bc089f0"
+        },
+        {
+          "sha": "eb67f09",
+          "date": "2026-12-10",
+          "subject": "M1: bid Q&A from addenda, cleaning, and ingest into Postgres",
+          "href": "https://github.com/apatha32/PlumbLine/commit/eb67f09c3f1c78ce0ae0c745f99aa699710bb4a5"
+        },
+        {
+          "sha": "bcce04e",
+          "date": "2026-12-10",
+          "subject": "M1: choose Tesseract by measured OCR error rate; OCR pages with a junk text layer (ADR-015)",
+          "href": "https://github.com/apatha32/PlumbLine/commit/bcce04edc7f3e1f093f314c3c0dc80b54748dfc2"
+        },
+        {
+          "sha": "f9fbeae",
+          "date": "2026-12-10",
+          "subject": "M1: real bid packages from WA State Parks; PDF text, sheet IDs and spec sections (ADR-029)",
+          "href": "https://github.com/apatha32/PlumbLine/commit/f9fbeae249f9a4b44af4d2b62850a3854d7981ae"
+        }
+      ]
+    },
+    {
+      "milestone": "M0",
+      "commits": [
+        {
+          "sha": "bf0196d",
+          "date": "2026-12-10",
+          "subject": "Keep filled-in records requests out of git; note reserved ADR numbers",
+          "href": "https://github.com/apatha32/PlumbLine/commit/bf0196d6cebab9c49997156c0bafea472def8676"
+        },
+        {
+          "sha": "0b6a3e4",
+          "date": "2026-12-10",
+          "subject": "M0: foundation schema, job queue and Claude budget guard (ADR-022, ADR-026)",
+          "href": "https://github.com/apatha32/PlumbLine/commit/0b6a3e44c3810a8660a1e2a9248cd7f749b577dd"
+        },
+        {
+          "sha": "68acf53",
+          "date": "2026-12-10",
+          "subject": "M0: uv workspace, JSON logging, worker skeleton and CI (ADR-021, ADR-023)",
+          "href": "https://github.com/apatha32/PlumbLine/commit/68acf5395e52b8ce4fd355529a17773a8d7b2079"
+        }
+      ]
+    },
+    {
+      "milestone": "Launch page & plan",
+      "commits": [
+        {
+          "sha": "5206313",
+          "date": "2026-12-10",
+          "subject": "Draft public records requests for RFI logs (WSDOT, SPS, UW)",
+          "href": "https://github.com/apatha32/PlumbLine/commit/52063139ae7755005ebc984009233b5f8b7f725b"
+        },
+        {
+          "sha": "82b9738",
+          "date": "2026-12-10",
+          "subject": "Approve Phase 2 plan; add ADR-020 on real vs. synthetic data",
+          "href": "https://github.com/apatha32/PlumbLine/commit/82b973846640e8c2152a60be3cd9cb1ef1149506"
+        },
+        {
+          "sha": "71e26eb",
+          "date": "2026-12-10",
+          "subject": "Update README with upgraded Phase 2 ML scope",
+          "href": "https://github.com/apatha32/PlumbLine/commit/71e26eb44990a33491445efe659b0bf1d7d00732"
+        },
+        {
+          "sha": "68f6809",
+          "date": "2026-12-10",
+          "subject": "Update launch page for ML upgrades",
+          "href": "https://github.com/apatha32/PlumbLine/commit/68f6809bcd226b5429fc90e9751d6ff1831b96b2"
+        },
+        {
+          "sha": "d26dedb",
+          "date": "2026-12-10",
+          "subject": "Rewrite DECISIONS.md as ADR log: backfill Phase 1, propose Phase 2",
+          "href": "https://github.com/apatha32/PlumbLine/commit/d26dedb10730cc0ab47d4f4c97efe23e2415d987"
+        },
+        {
+          "sha": "9378884",
+          "date": "2026-12-10",
+          "subject": "Add oxlint config from scaffold",
+          "href": "https://github.com/apatha32/PlumbLine/commit/9378884d169e6e0ab6537b79d9839c9d4fa41b48"
+        },
+        {
+          "sha": "714e230",
+          "date": "2026-12-10",
+          "subject": "Add project README and decisions log",
+          "href": "https://github.com/apatha32/PlumbLine/commit/714e2307a1f8adaece5baca946bec5f3a0172e3e"
+        },
+        {
+          "sha": "9b3e057",
+          "date": "2026-12-10",
+          "subject": "Deploy launch page to GitHub Pages via Actions",
+          "href": "https://github.com/apatha32/PlumbLine/commit/9b3e05773ef1a0b9f9837a893f605ca0fc75472d"
+        },
+        {
+          "sha": "a9d182b",
+          "date": "2026-12-10",
+          "subject": "Generate OG card and favicons from the wordmark",
+          "href": "https://github.com/apatha32/PlumbLine/commit/a9d182b734b7384700dc16dbf0a7baf084f609bf"
+        },
+        {
+          "sha": "f5e2a98",
+          "date": "2026-12-10",
+          "subject": "Build launch page sections: hero, problem, pipeline, features, architecture, evaluation, build log",
+          "href": "https://github.com/apatha32/PlumbLine/commit/f5e2a986bcbf7016a38277edbeb6809f4f0a7f8a"
+        },
+        {
+          "sha": "fd179f0",
+          "date": "2026-12-10",
+          "subject": "Add copy file, design tokens, glass styles and motion helpers",
+          "href": "https://github.com/apatha32/PlumbLine/commit/fd179f003a0de67c84d9d502044c02dce9b73a0d"
+        },
+        {
+          "sha": "6da9116",
+          "date": "2026-12-10",
+          "subject": "Add self-hosted monochrome Unsplash photos with credits",
+          "href": "https://github.com/apatha32/PlumbLine/commit/6da9116ac5cd1994a5c1fe074e007f4b9f32450e"
+        },
+        {
+          "sha": "5249379",
+          "date": "2026-12-10",
+          "subject": "Scaffold launch page: Vite, React, TypeScript, Tailwind v4, GSAP, Lenis",
+          "href": "https://github.com/apatha32/PlumbLine/commit/52493791a5f53b78a38957758fc6a48c19df894d"
+        },
+        {
+          "sha": "d3b29ec",
+          "date": "2026-12-10",
+          "subject": "Add project brief and root gitignore",
+          "href": "https://github.com/apatha32/PlumbLine/commit/d3b29ec10a818e2d0d4df14e1106d5eeb9381b9d"
+        }
+      ]
+    }
+  ]
+}
