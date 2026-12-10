@@ -27,6 +27,11 @@ export function Evaluation() {
                 <span className="label text-[0.65rem] text-mute-dark">M-{String(i + 1).padStart(2, '0')}</span>
                 <h3 className="mt-4 text-xl leading-snug font-semibold tracking-tight">{m.name}</h3>
                 <p className="mt-1 text-[0.95rem] text-mute-dark">{m.compare}</p>
+                {m.target && (
+                  <p className="label mt-4 inline-flex w-fit rounded-full border border-ink/20 px-2.5 py-1 text-[0.65rem] text-ink">
+                    {evaluation.targetLabel}: {m.target}
+                  </p>
+                )}
                 <div className="mt-8 flex items-end sm:mt-auto justify-between border-t border-dashed border-ink/20 pt-5">
                   {/* Deliberately empty: no number until a real eval run produces one */}
                   <span className="text-4xl font-semibold tracking-tight text-ink/25" aria-label="No result yet">

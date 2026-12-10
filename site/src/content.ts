@@ -97,41 +97,59 @@ export const pipeline = {
   steps: [
     { id: 'docs', code: 'IN', title: 'Messy docs', detail: 'Scanned spec books, drawing sets, RFI and submittal logs, P6 / MS Project schedules.' },
     { id: 'clean', code: 'CL', title: 'Clean & structure', detail: 'OCR, CSI MasterFormat segmentation, sheet-index parsing, de-duplication, date repair.' },
-    { id: 'models', code: 'ML', title: 'ML models', detail: 'Trade routing, resolution-time regression and change-order risk, trained on time-split data.' },
+    { id: 'models', code: 'ML', title: 'ML models', detail: 'Confidence-aware trade routing, time-to-close curves and change-order risk, trained on time-split data.' },
     { id: 'agent', code: 'AG', title: 'Agent', detail: 'Drafts responses where every claim cites a spec section or drawing sheet.' },
-    { id: 'brief', code: 'PM', title: 'PM brief', detail: 'A weekly list of open RFIs at risk, ranked by what they block on the schedule.' },
+    { id: 'brief', code: 'PM', title: 'PM brief', detail: 'A weekly list of open RFIs at risk, with the odds each one delays the schedule.' },
   ],
 }
 
 export const features = {
   label: "What's inside",
   sheet: 'S-201',
-  headlineLines: ['Four layers,', 'one source of truth.'],
+  headlineLines: ['Five layers,', 'one source of truth.'],
   photoCaption: 'Div 03 · Cast-in-place concrete',
   items: [
     {
       code: '01',
       title: 'Document ingestion & cleaning',
       body: 'OCR for scanned pages, PDF parsing, spec segmentation by MasterFormat number, drawing index parsing by discipline prefix, and a data-quality report for every load.',
+      highlights: [],
       tags: ['docTR / Tesseract', 'PyMuPDF', 'CSI MasterFormat'],
     },
     {
       code: '02',
       title: 'ML models',
-      body: 'A routing classifier for CSI division and responsible party, a resolution-time regressor, and a change-order risk flag. Each ships with a model card and a baseline comparison.',
-      tags: ['scikit-learn', 'LightGBM', 'Time-based splits'],
+      body: 'Routing by CSI division and responsible party, time-to-close prediction, and a change-order risk flag, each with a model card and a baseline.',
+      highlights: [
+        { label: 'Conformal routing', text: 'Auto-routes only when confident. Unsure RFIs get a shortlist for a human.' },
+        { label: 'Survival modeling', text: 'Predicts a close-date curve, so still-open RFIs count instead of being dropped.' },
+      ],
+      tags: ['LightGBM', 'XGBoost AFT', 'lifelines'],
     },
     {
       code: '03',
       title: 'Schedule-impact layer',
-      body: 'Links open RFIs to activities in Primavera P6 XER and MS Project XML files, computes float impact, and flags the ones that will block critical-path work and when.',
-      tags: ['P6 XER', 'MS Project XML', 'Critical path'],
+      body: 'Links open RFIs to activities in Primavera P6 XER and MS Project XML files with a learned matcher, then flags the critical-path work they block.',
+      highlights: [
+        { label: 'Monte Carlo risk', text: 'Thousands of simulated outcomes give the odds an activity slips, and which RFIs drive it.' },
+      ],
+      tags: ['P6 XER', 'MS Project XML', 'CPM'],
     },
     {
       code: '04',
       title: 'Cited AI agent',
       body: 'Drafts RFI responses and explains its routing. Claims without a supporting chunk are rejected, and a human approves anything before it is sent.',
+      highlights: [],
       tags: ['LangGraph', 'pgvector retrieval', 'Human in the loop'],
+    },
+    {
+      code: '05',
+      title: 'Production ML loop',
+      body: 'Models improve from the way PMs actually use them, and only ship when they measurably beat the current version.',
+      highlights: [
+        { label: 'Feedback & retraining', text: 'Every accepted route, edited draft and confirmed link becomes a label for the weekly retrain.' },
+      ],
+      tags: ['Model registry', 'Drift monitoring', 'Evals in CI'],
     },
   ],
 }
@@ -154,13 +172,13 @@ export const architecture = {
       id: 'supabase',
       name: 'Supabase',
       role: 'Data & auth',
-      items: ['Postgres', 'pgvector', 'Storage', 'Auth'],
+      items: ['Postgres', 'pgvector', 'Storage', 'Auth', 'Model registry'],
     },
     {
       id: 'railway',
       name: 'Railway',
       role: 'Python workers (FastAPI)',
-      items: ['Ingest & OCR', 'ML training & inference', 'Agent'],
+      items: ['Ingest & OCR', 'ML training & inference', 'Monte Carlo risk engine', 'Agent'],
     },
   ],
   links: [
@@ -183,12 +201,18 @@ export const evaluation = {
   badge: 'Targets — results published as we build',
   intro:
     'These are the metrics Plumbline will report, each against a baseline, on held-out data split by time. No numbers appear here until they come from a real evaluation run.',
+  /** `target` is a design parameter fixed in advance (see DECISIONS.md), never a result. */
   metrics: [
     { name: 'Routing accuracy / macro-F1', compare: 'vs. a zero-shot LLM baseline', unit: '%' },
-    { name: 'Resolution-time MAE', compare: 'vs. a median-by-trade baseline', unit: 'days' },
+    { name: 'Conformal coverage', compare: 'router prediction sets, on holdout', unit: '%', target: '90% ± 2 pts' },
+    { name: 'Time-to-close C-index', compare: 'vs. Kaplan–Meier by trade', unit: 'C-index' },
+    { name: 'Integrated Brier score', compare: 'time-to-close curves, lower is better', unit: 'IBS' },
+    { name: 'Slip-probability calibration', compare: 'Monte Carlo odds vs. realized slips', unit: 'ECE' },
+    { name: 'Matcher recall@5', compare: 'RFI→activity, vs. embedding-only and rules', unit: '%' },
     { name: 'Citation precision', compare: 'on drafted RFI answers', unit: '%' },
     { name: 'Critical-path RFI recall', compare: 'on blocking RFIs', unit: '%' },
-  ],
+  ] as { name: string; compare: string; unit: string; target?: string }[],
+  targetLabel: 'Target',
   pending: 'Pending',
 }
 
@@ -201,10 +225,14 @@ export const roadmap = {
     { title: 'Launch page', detail: 'This page, deployed to GitHub Pages.', status: 'Shipped' as Status },
     { title: 'Data collection & cleaning', detail: 'Public RFI logs, spec books and drawing sets, with usage terms recorded and synthetic data labeled.', status: 'Planned' as Status },
     { title: 'Knowledge base', detail: 'Chunks by spec section and sheet in pgvector, with provenance on every chunk.', status: 'Planned' as Status },
-    { title: 'Models', detail: 'Baselines first, then routing, resolution time and change-order risk with model cards.', status: 'Planned' as Status },
-    { title: 'Schedule linkage', detail: 'XER / XML parsing, RFI-to-activity matching and float impact.', status: 'Planned' as Status },
+    { title: 'Models', detail: 'Baselines first, then conformal trade routing and change-order risk with model cards.', status: 'Planned' as Status },
+    { title: 'Survival models', detail: 'Time-to-close curves that handle still-open RFIs, scored against a Kaplan–Meier baseline.', status: 'Planned' as Status },
+    { title: 'Schedule linkage', detail: 'XER / XML parsing, critical-path computation and float impact.', status: 'Planned' as Status },
+    { title: 'Learned linking', detail: 'A ranker that matches RFIs to schedule activities, trained on hand-labeled links.', status: 'Planned' as Status },
+    { title: 'Monte Carlo risk engine', detail: 'Slip probabilities per activity and a completion-date distribution per project.', status: 'Planned' as Status },
     { title: 'Agent', detail: 'Cited drafts, routing explanations and the weekly at-risk brief.', status: 'Planned' as Status },
     { title: 'App & live demo', detail: 'Next.js dashboard on Vercel. The Live Demo button turns on here.', status: 'Planned' as Status },
+    { title: 'Production ML loop', detail: 'Feedback capture, weekly retraining with promotion gates, drift and coverage monitoring.', status: 'Planned' as Status },
   ],
 }
 
@@ -217,6 +245,7 @@ export const footer = {
   ],
   stack: ['Vercel', 'Next.js', 'Supabase', 'Postgres', 'pgvector', 'Railway', 'FastAPI', 'LightGBM', 'LangGraph'],
   creditsLead: 'Photography via Unsplash:',
+  decisions: { label: 'Engineering decisions', href: 'https://github.com/apatha32/PlumbLine/blob/main/DECISIONS.md' },
   note: 'Plumbline is an independent portfolio project and is not affiliated with any construction company or software vendor.',
 }
 

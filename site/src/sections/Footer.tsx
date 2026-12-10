@@ -28,6 +28,15 @@ export function Footer() {
               ))}
             </ul>
             <p className="mt-8 max-w-md text-sm leading-relaxed text-mute">{footer.note}</p>
+            <a
+              href={footer.decisions.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex items-center gap-2 text-sm text-paper underline decoration-accent/60 underline-offset-4 hover:decoration-accent"
+            >
+              {footer.decisions.label}: why each technical choice was made
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
           </div>
           <div className="md:col-span-6">
             <p className="label text-[0.65rem] text-mute">Stack</p>

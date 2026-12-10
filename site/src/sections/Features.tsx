@@ -27,15 +27,30 @@ export function Features() {
             />
           </div>
           <ul className="grid gap-4 sm:grid-cols-2 lg:col-span-8">
-            {features.items.map((f) => (
-              <li key={f.code}>
+            {features.items.map((f, i) => (
+              // an odd last card spans the full row
+              <li key={f.code} className={i === features.items.length - 1 && features.items.length % 2 ? 'sm:col-span-2' : ''}>
                 <GlassCard tone="paper" className="flex flex-col p-6 md:p-8">
                   <div className="flex items-start justify-between">
                     <span className="text-5xl font-semibold tracking-[-0.04em] text-ink/15">{f.code}</span>
                     <span aria-hidden className="mt-2 size-2 rounded-full bg-accent" />
                   </div>
                   <h3 className="mt-10 text-2xl font-semibold tracking-tight">{f.title}</h3>
-                  <p className="mt-3 flex-1 leading-relaxed text-mute-dark">{f.body}</p>
+                  <p className="mt-3 leading-relaxed text-mute-dark">{f.body}</p>
+                  {f.highlights.length > 0 && (
+                    <dl className="mt-5 space-y-3 border-t border-dashed border-ink/15 pt-5">
+                      {f.highlights.map((h) => (
+                        <div key={h.label}>
+                          <dt className="label flex items-center gap-2 text-[0.65rem] text-accent-ink">
+                            <span aria-hidden className="size-1.5 rounded-[1px] bg-accent" />
+                            {h.label}
+                          </dt>
+                          <dd className="mt-1 text-[0.95rem] leading-snug text-ink/80">{h.text}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                  <div className="flex-1" />
                   <ul className="mt-6 flex flex-wrap gap-2" aria-label="Tools">
                     {f.tags.map((t) => (
                       <li key={t} className="rounded-full border border-ink/12 px-2.5 py-1 font-mono text-[0.7rem] text-mute-dark">
