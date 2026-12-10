@@ -33,3 +33,10 @@ def conn(db_url: str) -> Iterator[psycopg.Connection]:
     with psycopg.connect(db_url, autocommit=True, row_factory=dict_row) as c:  # type: ignore[arg-type]
         c.execute("truncate jobs, llm_calls restart identity cascade")
         yield c
+
+
+@pytest.fixture
+def db(db_url: str) -> Iterator[psycopg.Connection]:
+    with psycopg.connect(db_url, autocommit=True, row_factory=dict_row) as c:  # type: ignore[arg-type]
+        c.execute("truncate projects, sources restart identity cascade")
+        yield c

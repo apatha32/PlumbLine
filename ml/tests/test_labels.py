@@ -29,9 +29,9 @@ def test_kappa_known_values():
 
 
 def test_parse_refs_normalises_and_dedupes():
-    assert parse_refs("033000; 03 30 00 ; c-101; none") == ["03 30 00", "C-101"]
+    assert parse_refs("033000; 03 30 00 ; c-101; none") == ["03 30 00", "C101"]
     assert parse_refs("None") == []
-    assert parse_refs("GE 04;SHEET  4") == ["GE 04", "SHEET 4"]
+    assert parse_refs("GE 04;SHEET  4; GE04") == ["GE04", "SHEET4"]
 
 
 def row(item_id: str, division: str, primary: str, related: str = "", unsure: str = "") -> dict:
@@ -68,7 +68,7 @@ def test_agreement_counts_and_disagreements():
     assert (a.items, a.division_items, a.both_none, a.unsure_human) == (4, 3, 1, 1)
     assert a.division_agreement == pytest.approx(0.667, abs=1e-3)
     assert a.primary_top1_agreement == pytest.approx(0.667, abs=1e-3)  # Q1 and Q4 agree, Q3 doesn't
-    # Jaccard: Q1 1, Q3 {32 12 16, C-2} vs {33 41 00, 32 12 16} = 1/3, Q4 1
+    # Jaccard: Q1 1, Q3 {32 12 16, C2} vs {33 41 00, 32 12 16} = 1/3, Q4 1
     assert a.top5_overlap == pytest.approx((1 + 1 / 3 + 1) / 3, abs=1e-3)
     assert {d["item_id"] for d in a.disagreements} == {"P/A1-Q3", "P/A1-Q4"}
 

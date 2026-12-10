@@ -115,14 +115,16 @@ def cohen_kappa(a: list[str], b: list[str]) -> float:
 
 
 def parse_refs(field: str) -> list[str]:
-    """'03 30 00; C-101' -> ['03 30 00', 'C-101']; 'none' and blanks -> []. Order is kept."""
+    """'03 30 00; C-101' -> ['03 30 00', 'C101']; 'none' and blanks -> []. Order is kept.
+
+    Sheets lose spaces and hyphens, so 'GE 04', 'GE-04' and 'GE04' (as the database stores it) match."""
     out: list[str] = []
     for raw in field.split(";"):
         token = raw.strip()
         if not token or token.lower() == "none":
             continue
         number = normalize_number(token) if re.fullmatch(r"[\d\s.]{5,10}", token) else None
-        ref = number or re.sub(r"\s+", " ", token.upper())
+        ref = number or re.sub(r"[\s-]+", "", token.upper())
         if ref not in out:
             out.append(ref)
     return out

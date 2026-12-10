@@ -16,7 +16,10 @@ from rapidfuzz import fuzz
 
 # Personal data ----------------------------------------------------------------------------------------
 EMAIL = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
-PHONE = re.compile(r"(?<!\d)(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]\d{4}(?!\d)")
+# North American numbers as printed in bid documents: (509) 624-1050, 360-379-4450, 360.258.1738.
+# A "-" or "." separator (or a bracketed area code) is required, and a decimal point may not come
+# before it, so survey coordinates (343923.1349) and drawing station labels (346 348 3503) survive.
+PHONE = re.compile(r"(?<![\d.])(?:\+?1[\s.-]?)?(?:\(\d{3}\)\s?|\d{3}[.-])\d{3}[.-]\d{4}(?!\d)")
 
 
 def scrub_pii(text: str) -> tuple[str, int]:

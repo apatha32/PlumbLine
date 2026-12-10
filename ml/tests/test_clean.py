@@ -10,6 +10,19 @@ from plumbline.data.clean import (
 )
 
 
+def test_scrub_pii_leaves_coordinates_and_stations_alone():
+    # real lines from drawing sheets: northings, eastings, profile stations, a quantity table
+    for line in [
+        "N 366725.2366 E 741729.0414 RIM=21.74",
+        "343943.6819 343949.0960 Easting 1098213.7131",
+        "338 340342 344 346 348 3503+77 3+00",
+        "Delivered 659 980 1330 1682 2018",
+    ]:
+        assert scrub_pii(line) == (line, 0)
+    text, n = scrub_pii("Ranger (360) 344-4402 (office), 1-800-833-6388, 360-902-8531/8620")
+    assert (text, n) == ("Ranger [phone] (office), [phone], [phone]/8620", 3)
+
+
 def test_scrub_pii_keeps_section_numbers():
     text, n = scrub_pii("Call (253) 383-3257 or 509.888.5542, email a.b@x.com. See Section 09 91 23.")
     assert text == "Call [phone] or [phone], email [email]. See Section 09 91 23."

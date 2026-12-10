@@ -10,6 +10,7 @@ questions) in one transaction, keyed by the file's SHA-256.
 from __future__ import annotations
 
 import argparse
+import html
 import json
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, time
@@ -89,7 +90,7 @@ def replace_document(
             project_id,
             source_id,
             entry["kind"],
-            path.stem,
+            html.unescape(path.stem),  # file names from the site carry HTML entities (&amp;)
             str(path),
             entry["sha256"],
             len(pdfium.PdfDocument(str(path))),

@@ -1,12 +1,10 @@
 """M1 schema rules, run against a real Postgres (skipped without PLUMBLINE_TEST_DATABASE_URL)."""
 
-from collections.abc import Iterator
 from pathlib import Path
 
 import psycopg
 import pypdfium2 as pdfium
 import pytest
-from psycopg.rows import dict_row
 
 from plumbline.data.ingest import DocumentStats, insert_questions, replace_document, upsert_project
 from plumbline.docs.pdf import PageText
@@ -20,13 +18,6 @@ Q2: Which concrete mix governs the footings?
 A2: Use the mix in Section 03 30 00.
 Attachments: none
 """
-
-
-@pytest.fixture
-def db(db_url: str) -> Iterator[psycopg.Connection]:
-    with psycopg.connect(db_url, autocommit=True, row_factory=dict_row) as c:  # type: ignore[arg-type]
-        c.execute("truncate projects, sources restart identity cascade")
-        yield c
 
 
 @pytest.fixture
@@ -87,3 +78,15 @@ def test_closed_before_opened_is_rejected(db: psycopg.Connection):
                values (%s, 'construction', 'R-1', 'q', 'closed', '2026-03-05', '2026-03-01')""",
             (project_id,),
         )
+
+
+def test_document_titles_lose_html_entities_from_file_names(db: psycopg.Connection, tmp_path: Path):
+    path = tmp_path / "Anderson Lake New Day Use &amp; Trail.pdf"
+    doc = pdfium.PdfDocument.new()
+    doc.new_page(612, 792)
+    doc.save(str(path))
+    project_id = upsert_project(db, "TEST-4", "Test project", "Test owner")
+    entry = {"kind": "spec_book", "sha256": "12" * 32, "url": "https://example.org/s.pdf"}
+    replace_document(db, project_id, None, entry, path)  # type: ignore[arg-type]
+    row = db.execute("select title from documents").fetchone()
+    assert row["title"] == "Anderson Lake New Day Use & Trail"  # type: ignore[index]
