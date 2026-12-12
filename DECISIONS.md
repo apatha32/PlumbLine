@@ -41,6 +41,7 @@ work lands. Until then, any threshold in them is a target we committed to in adv
 | [030](#adr-030-build-snapshots-as-committed-json-not-a-live-database-read) | Build snapshots as committed JSON, not a live database read | Accepted | Site |
 | [031](#adr-031-the-build-dashboard-lives-in-the-launch-site) | The Build Dashboard lives in the launch site | Accepted | Site |
 | [032](#adr-032-hand-built-charts-no-chart-library) | Hand-built charts, no chart library | Accepted | Site |
+| [034](#adr-034-app-reads-through-rls-with-the-publishable-key-invited-members-only) | App reads through RLS with the publishable key, invited members only | Accepted | App |
 
 Numbers 024 (embedding model, M2) and 027 (hybrid retrieval, M2) are reserved in
 [docs/PHASE2_PLAN.md](docs/PHASE2_PLAN.md) section 7. Each is written in the commit that implements it.
@@ -1330,3 +1331,55 @@ by construction (table views, labels, keyboard focus).
 
 ### Revisit when
 A chart needs axes over time, zoom, or more than three series.
+
+---
+
+## ADR-034: App reads through RLS with the publishable key, invited members only
+**Date:** 2026-12-12   **Status:** Accepted
+**Phase / Area:** App (M6, pulled forward)
+
+### Context
+The app (ADR-033) has two audiences: a public demo anyone can open, and signed-in members. Members may see
+things the demo must never show: synthetic rows (ADR-020) and LLM spend against the $20 cap (D1). The
+service role key bypasses all policies and is for workers only. The data is read-only for now.
+
+### Decision
+- **Every read goes through Postgres row-level security as the visitor.** Server components use
+  `@supabase/ssr` with the publishable (anon) key and the visitor's session. The app never holds the
+  service role key.
+- **Policies** (migration `20261212000000_app_shell.sql`):
+  - anonymous visitors and signed-in non-members see real rows only
+  - members also see synthetic rows, `llm_calls` and spend
+  - membership is an email in `private.members`, checked by a `security definer` function
+  - child tables (pages, sections, sheets, spans, references) follow their parent's visibility
+  - views run with `security_invoker`, so they can't widen access
+- **Read-only privileges.** `insert`, `update`, `delete`, `truncate`, `references` and `trigger` are
+  revoked from `anon` and `authenticated` (also as default privileges), and so is `execute` on the job
+  queue functions.
+- **Auth:** magic links only, sign-ups disabled, `shouldCreateUser: false`. Members are invited by hand.
+  The sign-in form gives the same answer whether or not an email is a member.
+- **Development and CI** run the Supabase CLI's local stack (Postgres, Auth, Storage, Mailpit). Plain
+  Postgres tests get the Supabase roles and `auth.jwt()` from `scripts/supabase_shim.sql`.
+- `ml/tests/test_rls.py` checks who sees what as anon, a stranger and a member, that the app roles can't
+  write, and that search respects the same policies.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| supabase-js + RLS with the publishable key (chosen) | One enforcement point in the database; the demo can't leak synthetic rows even through a bug in the app; no secret on the web tier | Policies are SQL that must be tested; some queries go through views or RPCs |
+| Direct Postgres (ORM) with a privileged role, checks in app code | Full SQL freedom; typed ORM | Every query must remember the filters; one missed `where` leaks data; a database secret on Vercel |
+| A FastAPI layer on Railway between app and database | Central API for later write actions | Another service and hop for read-only pages; Railway budget is for workers (ADR-023) |
+| Open sign-ups with roles | Easier to try | Anyone could sign up; spend and synthetic data are not for the public |
+
+### Why this option wins
+The rule "the demo shows real data only, and no spend" is enforced by the database for every query,
+including ones not written yet, and the web tier holds no secret.
+
+### Trade-offs we accept
+- Policies with `exists` subqueries cost some query time; indexes were added on the join columns.
+- Generated types must be regenerated (`npm run db:types`) after each migration; CI checks they match.
+- A members list in SQL is managed by hand. That is fine for one owner and a few reviewers.
+
+### Revisit when
+- Write actions arrive (M5 draft approval): add narrow write policies or a server-side worker path.
+- More than a handful of members, or per-project access, is needed.

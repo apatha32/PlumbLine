@@ -23,7 +23,9 @@ def db_url() -> Iterator[str]:
             f"refusing to run destructive DB tests against database {dbname!r} (name must contain 'test')"
         )
     with psycopg.connect(url, autocommit=True) as conn:
-        conn.execute("drop schema public cascade; create schema public;")
+        conn.execute(
+            "drop schema public cascade; drop schema if exists private cascade; create schema public;"
+        )
     subprocess.run([str(ROOT / "scripts" / "apply_migrations.sh"), url], check=True, capture_output=True)
     yield url
 
