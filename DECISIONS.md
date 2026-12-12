@@ -42,6 +42,7 @@ work lands. Until then, any threshold in them is a target we committed to in adv
 | [031](#adr-031-the-build-dashboard-lives-in-the-launch-site) | The Build Dashboard lives in the launch site | Accepted | Site |
 | [032](#adr-032-hand-built-charts-no-chart-library) | Hand-built charts, no chart library | Accepted | Site |
 | [034](#adr-034-app-reads-through-rls-with-the-publishable-key-invited-members-only) | App reads through RLS with the publishable key, invited members only | Accepted | App |
+| [035](#adr-035-redacted-page-images-published-fail-closed) | Redacted page images, published fail-closed | Accepted | Data |
 
 Numbers 024 (embedding model, M2) and 027 (hybrid retrieval, M2) are reserved in
 [docs/PHASE2_PLAN.md](docs/PHASE2_PLAN.md) section 7. Each is written in the commit that implements it.
@@ -1383,3 +1384,71 @@ including ones not written yet, and the web tier holds no secret.
 ### Revisit when
 - Write actions arrive (M5 draft approval): add narrow write policies or a server-side worker path.
 - More than a handful of members, or per-project access, is needed.
+
+---
+
+## ADR-035: Redacted page images, published fail-closed
+**Date:** 2026-12-12   **Status:** Accepted
+**Phase / Area:** Data (M1, for the app)
+
+### Context
+The viewer shows the PDF page beside the extracted text, and citations highlight a span on both. The
+text in the database is already scrubbed of phone numbers and emails (620 replacements across the
+corpus). The page images would show the originals, since the PDFs are public bid documents that list
+contacts. Raw PDFs stay out of the repo and out of the app.
+
+### Decision
+`ml/plumbline/data/page_images.py` renders every page with pypdfium2 (ADR-029) to WebP, quality 60:
+- 1600px on the long edge, 3600px for drawings
+- grayscale unless the page has real colour (mean saturation above 12)
+
+It finds each phone number and email with the same patterns as the text scrub. Its boxes come from:
+- the PDF's character boxes on text-layer pages
+- Tesseract word boxes on OCR pages
+
+Each box is painted over before saving.
+
+- **Fail-closed:** a page's image is published only if the number of boxes painted is at least the
+  number of scrubs recorded for that page (`pages.pii_redactions`). Otherwise the image is withheld and
+  the viewer says so.
+- **Highlights:** the same pass records `page_spans`: a character range plus boxes as fractions of the
+  page, already rotated to how the page is displayed. Kinds now:
+  - `section_heading`
+  - `sheet_number` (the title-block occurrence)
+  - `rfi_question`
+
+  `chunk` is reserved for M2.
+- Images go to a public Storage bucket (`page-images`), uploaded with the service key by the worker
+  script, never by the app.
+
+First run: 2,962 pages rendered, 0 withheld, 620 boxes painted (equal to the 620 text scrubs). Spans:
+- section headings: 291 of 291
+- bid questions: 45 of 45
+- sheet numbers: 215 of 276. On the Anderson drawings, 3 of 51 sheet numbers are found, because they
+  don't appear verbatim in the text layer.
+
+The images total 362 MB.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| Pre-rendered redacted WebP (chosen) | Redaction is checked before anything is public; fast to load; no PDF in the browser | 362 MB of storage; re-render when redaction changes |
+| PDF.js on the original PDFs | Crisp vector pages; selectable text | Serves unredacted PDFs; heavy client; would need the raw files hosted |
+| Render on request in a worker | No stored images | A server on every page view; slow first paint; Railway budget |
+| Text only, no images | Nothing to redact | Drawings are meaningless as text; citations can't point at the page |
+
+### Why this option wins
+It's the only option where an image becomes public only after a count proves its redactions match the
+text scrub, and the page still looks like the document a PM knows.
+
+### Trade-offs we accept
+- 362 MB counts against Supabase's free 1 GB storage.
+- WebP at quality 60 softens fine drawing text; the long edge for drawings is larger to compensate.
+- The count check proves no scrub was missed by position; it can't find contact details the text scrub
+  itself never matched.
+- Sheet-number highlights are missing where the title block isn't in the text layer.
+
+### Revisit when
+- M2 chunks need highlight boxes.
+- Storage passes about 70% of the free tier.
+- OCR improves the drawings' sheet-number recall.
