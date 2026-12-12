@@ -1,24 +1,7 @@
 @import 'tailwindcss';
 @import 'lenis/dist/lenis.css';
 
-@theme {
-  --color-ink: #0b0b0c;
-  --color-ink-2: #121214;
-  --color-ink-3: #1a1a1d;
-  --color-paper: #f2f0eb;
-  --color-paper-2: #e6e3dc;
-  --color-mute: #a1a1a6; /* 7.6:1 on ink */
-  --color-mute-dark: #55555a; /* 6.5:1 on paper */
-  --color-line: rgb(255 255 255 / 0.09);
-  --color-accent: #ff6a13; /* safety orange: 6.9:1 on ink. Decorative only on paper. */
-  --color-accent-ink: #b84600; /* accent darkened for text on paper: 4.7:1 */
-  --color-chart-mute: #6b6b70; /* third chart series on ink; validated with paper-2 and accent (dataviz validator, dark) */
-
-  --font-sans: 'Inter Tight Variable', ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
-
-  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
-}
+@import '../../design/tokens.css';
 
 @layer base {
   html {
