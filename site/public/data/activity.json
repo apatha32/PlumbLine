@@ -1,13 +1,61 @@
 {
   "meta": {
     "schema_version": 1,
-    "generated_at": "2026-12-10T23:10:08+00:00",
-    "commit": "b5d30bb1edaade1163dadd2e7834d777155b566c"
+    "generated_at": "2026-12-12T23:37:16+00:00",
+    "commit": "5e49c7c46d326c8b63098e796d684662edb418c3"
   },
   "groups": [
     {
       "milestone": "M1",
       "commits": [
+        {
+          "sha": "5e49c7c",
+          "date": "2026-12-12",
+          "subject": "Product app shell in /web, ahead of M2-M5 (ADR-033)",
+          "href": "https://github.com/apatha32/PlumbLine/commit/5e49c7c46d326c8b63098e796d684662edb418c3"
+        },
+        {
+          "sha": "4344938",
+          "date": "2026-12-12",
+          "subject": "Redacted page images and highlight spans, published fail-closed (ADR-035)",
+          "href": "https://github.com/apatha32/PlumbLine/commit/434493897a26cf30cff1f38b0e29c140f0d92cc0"
+        },
+        {
+          "sha": "fd993de",
+          "date": "2026-12-12",
+          "subject": "App read model: RLS for a public demo and invited members (ADR-034)",
+          "href": "https://github.com/apatha32/PlumbLine/commit/fd993de8ba4dfdbe662b7869a571fa413cde0196"
+        },
+        {
+          "sha": "4f4c80e",
+          "date": "2026-12-12",
+          "subject": "Share design tokens between the launch site and the app",
+          "href": "https://github.com/apatha32/PlumbLine/commit/4f4c80e78580dce9009f4b539165e7f56b014d13"
+        },
+        {
+          "sha": "8f949f6",
+          "date": "2026-12-12",
+          "subject": "ADR-030 to 032: snapshot JSON, dashboard in the site, hand-built charts",
+          "href": "https://github.com/apatha32/PlumbLine/commit/8f949f6cc45f050727f10198fa5a9d03b5735f69"
+        },
+        {
+          "sha": "903bbbb",
+          "date": "2026-12-10",
+          "subject": "CI: numpy comes only with the optional doctr extra; mark the import like doctr's",
+          "href": "https://github.com/apatha32/PlumbLine/commit/903bbbb5c86132efd8a0ebd58380d7f2890a974b"
+        },
+        {
+          "sha": "5c5c8a2",
+          "date": "2026-12-10",
+          "subject": "Build Dashboard at /dashboard and a live build-status strip on the launch page",
+          "href": "https://github.com/apatha32/PlumbLine/commit/5c5c8a2dad13a7715e252a0a3aecd825ff9c4bda"
+        },
+        {
+          "sha": "58297cf",
+          "date": "2026-12-10",
+          "subject": "Report export: versioned JSON snapshots for the dashboard, with a stale check",
+          "href": "https://github.com/apatha32/PlumbLine/commit/58297cfdd32bf0ac725ebddfb32a1c3eeeb1ee2e"
+        },
         {
           "sha": "b5d30bb",
           "date": "2026-12-10",

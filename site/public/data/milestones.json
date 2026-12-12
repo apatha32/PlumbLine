@@ -1,8 +1,8 @@
 {
   "meta": {
     "schema_version": 1,
-    "generated_at": "2026-12-10T23:10:08+00:00",
-    "commit": "b5d30bb1edaade1163dadd2e7834d777155b566c"
+    "generated_at": "2026-12-12T23:37:16+00:00",
+    "commit": "5e49c7c46d326c8b63098e796d684662edb418c3"
   },
   "current": "M2",
   "milestones": [
@@ -104,10 +104,22 @@
       "title": "App",
       "summary": "Next.js on Vercel: RFI inbox, cited draft review, schedule-risk strip, weekly brief, model health.",
       "exit": "A Playwright test runs upload, route, draft, approve and risk view on the demo project.",
-      "status": "planned",
-      "evidence": [],
+      "status": "in_progress",
+      "evidence": [
+        {
+          "label": "App shell pulled ahead of M2-M5, with what is deferred (ADR-033)",
+          "href": "https://github.com/apatha32/PlumbLine/blob/main/DECISIONS.md#adr-033-product-app-shell-ahead-of-m2-m5"
+        },
+        {
+          "label": "App source",
+          "href": "https://github.com/apatha32/PlumbLine/tree/main/web"
+        }
+      ],
       "adrs": [
-        "013"
+        "013",
+        "033",
+        "034",
+        "035"
       ]
     },
     {

@@ -1,8 +1,8 @@
 {
   "meta": {
     "schema_version": 1,
-    "generated_at": "2026-12-10T23:10:08+00:00",
-    "commit": "b5d30bb1edaade1163dadd2e7834d777155b566c"
+    "generated_at": "2026-12-12T23:37:16+00:00",
+    "commit": "5e49c7c46d326c8b63098e796d684662edb418c3"
   },
   "source_href": "https://github.com/apatha32/PlumbLine/blob/main/DECISIONS.md",
   "adrs": [
@@ -3342,6 +3342,951 @@
             {
               "type": "p",
               "text": "We need table structure from PDFs (bid tabulations, schedules), which pdfplumber handles better. Or the licensing position of PyMuPDF changes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": "030",
+      "title": "Build snapshots as committed JSON, not a live database read",
+      "anchor": "adr-030-build-snapshots-as-committed-json-not-a-live-database-read",
+      "date": "2026-12-10",
+      "status": "Accepted",
+      "status_line": "Accepted",
+      "area": "Site",
+      "phase_area": "Site (M1)",
+      "sections": [
+        {
+          "heading": "Context",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The Build Dashboard and the launch page's status strip show progress: milestones, data quality, labels, evaluations, ADRs and recent commits. The site is a static GitHub Pages build (ADR-001). The repo is public. Some of the numbers live in the database, and the database also holds things that must never be public: LLM spend, synthetic rows mixed with real ones, page text that once contained phone numbers."
+            }
+          ]
+        },
+        {
+          "heading": "Decision",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A Python exporter (`plumbline.report export`) builds versioned JSON snapshots into `site/public/data/` **from committed files only**: the M1 data-quality report, the manifest, `docs/milestones.json`, `evals/`, the redaction audit, DECISIONS.md and git history. Each file carries `schema_version`, `generated_at` and the commit it was built from. The site imports them at build time."
+            },
+            {
+              "type": "list",
+              "items": [
+                {
+                  "level": 0,
+                  "text": "`export --check` rebuilds the snapshots with the recorded commit and timestamp and fails if the content differs, so a stale snapshot is caught instead of published."
+                },
+                {
+                  "level": 0,
+                  "text": "Public-safety rules: counts, section numbers, short titles, document names and commit subjects only. No document text, no spend. The output is scanned, and the export fails if a phone number or email appears."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Alternatives considered",
+          "blocks": [
+            {
+              "type": "table",
+              "header": [
+                "Option",
+                "Why it was attractive",
+                "Why we did NOT choose it"
+              ],
+              "rows": [
+                [
+                  "Committed JSON snapshots (chosen)",
+                  "Works on a static host; reviewable in a diff; CI can prove they match the repo; no keys in the browser",
+                  "Numbers move only when someone runs the export and commits"
+                ],
+                [
+                  "Live read from Supabase in the browser",
+                  "Always current",
+                  "Needs a public key and policies for a page that only reports progress; the database isn't hosted yet; a bad policy would leak spend or synthetic rows"
+                ],
+                [
+                  "Build-time read from the database in CI",
+                  "Current at each deploy",
+                  "CI would need database credentials; the published numbers could no longer be traced to a commit"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Why this option wins",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Every number on the public page traces to a commit, and nothing on it needs a credential."
+            }
+          ]
+        },
+        {
+          "heading": "Trade-offs we accept",
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "level": 0,
+                  "text": "The dashboard is only as fresh as the last export. The `--check` step makes staleness visible rather than silent."
+                },
+                {
+                  "level": 0,
+                  "text": "Each snapshot commit records its parent commit, not itself (a file can't contain its own hash)."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Revisit when",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The product app (ADR-033) is deployed and could serve the same figures from the database through RLS."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": "031",
+      "title": "The Build Dashboard lives in the launch site",
+      "anchor": "adr-031-the-build-dashboard-lives-in-the-launch-site",
+      "date": "2026-12-10",
+      "status": "Accepted",
+      "status_line": "Accepted",
+      "area": "Site",
+      "phase_area": "Site (M1)",
+      "sections": [
+        {
+          "heading": "Context",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "We needed a page showing build progress before the product exists. Two places could host it: the launch site (Vite, GitHub Pages) or the product app planned for M6 (Next.js, ADR-013)."
+            }
+          ]
+        },
+        {
+          "heading": "Decision",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The Build Dashboard is a second page of the launch site, served at `<site>/dashboard/`. It shares the site's tokens and components and reads only the snapshots from ADR-030. The **product** app, the thing a project manager uses, is a separate package (`web/`, ADR-033) and does not show build progress."
+            }
+          ]
+        },
+        {
+          "heading": "Alternatives considered",
+          "blocks": [
+            {
+              "type": "table",
+              "header": [
+                "Option",
+                "Why it was attractive",
+                "Why we did NOT choose it"
+              ],
+              "rows": [
+                [
+                  "Second page in the launch site (chosen)",
+                  "No new hosting; same look; deploys with the site",
+                  "The site's bundle grows a little"
+                ],
+                [
+                  "A page inside the product app",
+                  "One place for everything",
+                  "The app didn't exist yet; would mix \"how the build is going\" with \"the product\""
+                ],
+                [
+                  "A separate repo or host",
+                  "Fully independent",
+                  "Another deploy to maintain for one page"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Why this option wins",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "It shipped with no new infrastructure, and it keeps the product app about the product."
+            }
+          ]
+        },
+        {
+          "heading": "Trade-offs we accept",
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "level": 0,
+                  "text": "Two front-end packages share design tokens (`design/tokens.css`) but not components: copying a small component is cheaper than a shared package with two React copies."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Revisit when",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The product app is public and could carry a read-only \"status\" page itself."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": "032",
+      "title": "Hand-built charts, no chart library",
+      "anchor": "adr-032-hand-built-charts-no-chart-library",
+      "date": "2026-12-10",
+      "status": "Accepted",
+      "status_line": "Accepted",
+      "area": "Site",
+      "phase_area": "Site (M1)",
+      "sections": [
+        {
+          "heading": "Context",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The dashboard's charts are simple: horizontal bars, stacked bars, meters and counts, all small. The launch page is tuned for speed (Lighthouse 100 on desktop, ADR-018). A charting library would add weight for marks we can draw with a few `div`s."
+            }
+          ]
+        },
+        {
+          "heading": "Decision",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Charts are HTML elements styled with the site's tokens (`site/src/components/Charts.tsx`):"
+            },
+            {
+              "type": "list",
+              "items": [
+                {
+                  "level": 0,
+                  "text": "thin bars with a rounded data end"
+                },
+                {
+                  "level": 0,
+                  "text": "2px gaps between touching marks"
+                },
+                {
+                  "level": 0,
+                  "text": "text in text colours, never the series colour"
+                },
+                {
+                  "level": 0,
+                  "text": "a legend for two or more series"
+                },
+                {
+                  "level": 0,
+                  "text": "a hover/focus tooltip on every mark"
+                },
+                {
+                  "level": 0,
+                  "text": "a table view for every chart"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Three series colours are used on the ink surface: paper (`#e6e3dc`), accent (`#ff6a13`) and a mute gray (`#6b6b70`). We ran them through the dataviz palette validator in dark mode against `#0b0b0c`:"
+            },
+            {
+              "type": "table",
+              "header": [
+                "Check",
+                "Result"
+              ],
+              "rows": [
+                [
+                  "Colour-blind separation (worst adjacent pair)",
+                  "PASS: gray vs accent, ΔE 15.6 (protan), 26.3 (tritan)"
+                ],
+                [
+                  "Normal-vision floor",
+                  "PASS: ΔE 26.6"
+                ],
+                [
+                  "Contrast against the surface",
+                  "PASS: all three at or above 3:1"
+                ],
+                [
+                  "Lightness band",
+                  "FAIL: paper (0.92) and accent (0.70) sit outside the band"
+                ],
+                [
+                  "Chroma floor",
+                  "FAIL: paper and gray read as neutrals"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "The two failures come from choosing neutrals on purpose, so the one accent stands out (ADR-019). Because of them, colour is never the only cue: every chart has a legend or direct labels, and a table."
+            }
+          ]
+        },
+        {
+          "heading": "Alternatives considered",
+          "blocks": [
+            {
+              "type": "table",
+              "header": [
+                "Option",
+                "Why it was attractive",
+                "Why we did NOT choose it"
+              ],
+              "rows": [
+                [
+                  "Hand-built HTML marks (chosen)",
+                  "No dependency; full control over tokens, motion and accessibility; tiny",
+                  "We own tooltip and keyboard code"
+                ],
+                [
+                  "Recharts / Chart.js",
+                  "Fast to build; axes and tooltips included",
+                  "Adds tens of KB for bars; SVG/canvas output is harder to make accessible and to theme with our tokens"
+                ],
+                [
+                  "A categorical palette that passes every check",
+                  "Clean validator result",
+                  "Several saturated hues would fight the single-accent design"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Why this option wins",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The charts are simple enough that a library would cost more than it saves, and the result is accessible by construction (table views, labels, keyboard focus)."
+            }
+          ]
+        },
+        {
+          "heading": "Trade-offs we accept",
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "level": 0,
+                  "text": "Two validator checks fail by design; colour can never carry identity alone."
+                },
+                {
+                  "level": 0,
+                  "text": "Line charts or dense time series would need real work; we have none yet."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Revisit when",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A chart needs axes over time, zoom, or more than three series."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": "033",
+      "title": "Product app shell ahead of M2-M5",
+      "anchor": "adr-033-product-app-shell-ahead-of-m2-m5",
+      "date": "2026-12-12",
+      "status": "Accepted",
+      "status_line": "Accepted",
+      "area": "App",
+      "phase_area": "App (M6, pulled forward)",
+      "sections": [
+        {
+          "heading": "Context",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The plan builds the app in M6, after the knowledge base (M2), the core models (M3), the schedule layer (M4) and the agent (M5). The progress dashboard (ADR-031) shows the build. It does not show the product a project manager would use. M1 already gives real material to work with:"
+            },
+            {
+              "type": "list",
+              "items": [
+                {
+                  "level": 0,
+                  "text": "4 public State Parks bid packages: 20 documents, 2,962 pages, 291 spec sections, 276 sheets"
+                },
+                {
+                  "level": 0,
+                  "text": "45 real bidder questions with official answers"
+                },
+                {
+                  "level": 0,
+                  "text": "a labelled synthetic RFI log for each project (ADR-025)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Decision",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Build the product app now in `web/` (Next.js App Router, TypeScript, Tailwind, Supabase), around the data we have. Every feature that depends on a later milestone has its place in the layout but shows a designed empty state naming its milestone (\"Trade routing arrives in M3\"). Nothing shows a placeholder prediction or a made-up number."
+            },
+            {
+              "type": "p",
+              "text": "**Live now (M1 data):**"
+            },
+            {
+              "type": "list",
+              "items": [
+                {
+                  "level": 0,
+                  "text": "project overview with real counts"
+                },
+                {
+                  "level": 0,
+                  "text": "document library with text-layer vs OCR, and data-quality issues inline"
+                },
+                {
+                  "level": 0,
+                  "text": "spec and drawing viewer: the page image beside its text, with highlights"
+                },
+                {
+                  "level": 0,
+                  "text": "RFI inbox and detail for the real bid questions"
+                },
+                {
+                  "level": 0,
+                  "text": "full-text search (Cmd+K)"
+                },
+                {
+                  "level": 0,
+                  "text": "a read-only public demo: real data only, no sign-in"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "**Deferred, each shown as an empty state:**"
+            },
+            {
+              "type": "table",
+              "header": [
+                "Feature",
+                "Arrives in",
+                "What the app shows now"
+              ],
+              "rows": [
+                [
+                  "Hybrid retrieval (embeddings + BM25)",
+                  "M2",
+                  "Full-text search behind the same interface"
+                ],
+                [
+                  "Chunk-level citation highlights",
+                  "M2",
+                  "Section-heading, sheet-number and question highlights"
+                ],
+                [
+                  "Trade routing with conformal sets",
+                  "M3",
+                  "Empty \"Trade\" column and panel"
+                ],
+                [
+                  "Close-time prediction (survival)",
+                  "M3",
+                  "Empty \"Close time\" column and panel"
+                ],
+                [
+                  "Schedule view, RFI→activity links, Monte Carlo risk",
+                  "M4",
+                  "Empty Gantt frame; why there's no real schedule"
+                ],
+                [
+                  "Cited draft answers with human approval",
+                  "M5",
+                  "Disabled \"Draft answer\" panel"
+                ],
+                [
+                  "Model versions, metrics and drift monitoring",
+                  "M3 / M7",
+                  "Empty states on Model health"
+                ],
+                [
+                  "Construction-phase RFIs",
+                  "Records requests",
+                  "Bid questions only; synthetic logs behind a filter"
+                ],
+                [
+                  "Any write action",
+                  "M5",
+                  "None: the app is read-only"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Hosting: Vercel (Hobby) for the app, Supabase for Postgres, Auth and Storage. Nothing is deployed until the owner approves; development and CI run the local Supabase stack."
+            }
+          ]
+        },
+        {
+          "heading": "Alternatives considered",
+          "blocks": [
+            {
+              "type": "table",
+              "header": [
+                "Option",
+                "Why it was attractive",
+                "Why we did NOT choose it"
+              ],
+              "rows": [
+                [
+                  "App shell now, empty states for later milestones (chosen)",
+                  "Shows the real product early; forces the data model and citations to work end to end; each later milestone lands into a working UI",
+                  "UI work before the models it will display; some layouts may change"
+                ],
+                [
+                  "Keep the plan: app in M6",
+                  "Builds UI once, around finished models",
+                  "Nothing a PM could use for weeks; integration problems found late"
+                ],
+                [
+                  "Mock the later features with sample predictions",
+                  "Looks finished",
+                  "Breaks the rule against invented numbers; a reviewer can't tell real from staged"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Why this option wins",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "It makes the citation path (question → section → page → highlight) real now, which every later milestone depends on, without claiming any model result that doesn't exist."
+            }
+          ]
+        },
+        {
+          "heading": "Trade-offs we accept",
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "level": 0,
+                  "text": "Front-end work now that M3-M5 may reshape."
+                },
+                {
+                  "level": 0,
+                  "text": "Real \"open questions\" are 0: all 45 bid questions were answered in addenda. The inbox says so instead of padding it."
+                },
+                {
+                  "level": 0,
+                  "text": "M2 work for the viewer (chunk spans) is reserved in the schema (`page_spans.kind = 'chunk'`) but not built."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Revisit when",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Each milestone lands: replace its empty state with the real feature. If real construction-phase RFI logs arrive, they join the inbox as real rows."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": "034",
+      "title": "App reads through RLS with the publishable key, invited members only",
+      "anchor": "adr-034-app-reads-through-rls-with-the-publishable-key-invited-members-only",
+      "date": "2026-12-12",
+      "status": "Accepted",
+      "status_line": "Accepted",
+      "area": "App",
+      "phase_area": "App (M6, pulled forward)",
+      "sections": [
+        {
+          "heading": "Context",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The app (ADR-033) has two audiences: a public demo anyone can open, and signed-in members. Members may see things the demo must never show: synthetic rows (ADR-020) and LLM spend against the $20 cap (D1). The service role key bypasses all policies and is for workers only. The data is read-only for now."
+            }
+          ]
+        },
+        {
+          "heading": "Decision",
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "level": 0,
+                  "text": "**Every read goes through Postgres row-level security as the visitor.** Server components use `@supabase/ssr` with the publishable (anon) key and the visitor's session. The app never holds the service role key."
+                },
+                {
+                  "level": 0,
+                  "text": "**Policies** (migration `20261212000000_app_shell.sql`):"
+                },
+                {
+                  "level": 1,
+                  "text": "anonymous visitors and signed-in non-members see real rows only"
+                },
+                {
+                  "level": 1,
+                  "text": "members also see synthetic rows, `llm_calls` and spend"
+                },
+                {
+                  "level": 1,
+                  "text": "membership is an email in `private.members`, checked by a `security definer` function"
+                },
+                {
+                  "level": 1,
+                  "text": "child tables (pages, sections, sheets, spans, references) follow their parent's visibility"
+                },
+                {
+                  "level": 1,
+                  "text": "views run with `security_invoker`, so they can't widen access"
+                },
+                {
+                  "level": 0,
+                  "text": "**Read-only privileges.** `insert`, `update`, `delete`, `truncate`, `references` and `trigger` are revoked from `anon` and `authenticated` (also as default privileges), and so is `execute` on the job queue functions."
+                },
+                {
+                  "level": 0,
+                  "text": "**Auth:** magic links only, sign-ups disabled, `shouldCreateUser: false`. Members are invited by hand. The sign-in form gives the same answer whether or not an email is a member."
+                },
+                {
+                  "level": 0,
+                  "text": "**Development and CI** run the Supabase CLI's local stack (Postgres, Auth, Storage, Mailpit). Plain Postgres tests get the Supabase roles and `auth.jwt()` from `scripts/supabase_shim.sql`."
+                },
+                {
+                  "level": 0,
+                  "text": "`ml/tests/test_rls.py` checks who sees what as anon, a stranger and a member, that the app roles can't write, and that search respects the same policies."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Alternatives considered",
+          "blocks": [
+            {
+              "type": "table",
+              "header": [
+                "Option",
+                "Why it was attractive",
+                "Why we did NOT choose it"
+              ],
+              "rows": [
+                [
+                  "supabase-js + RLS with the publishable key (chosen)",
+                  "One enforcement point in the database; the demo can't leak synthetic rows even through a bug in the app; no secret on the web tier",
+                  "Policies are SQL that must be tested; some queries go through views or RPCs"
+                ],
+                [
+                  "Direct Postgres (ORM) with a privileged role, checks in app code",
+                  "Full SQL freedom; typed ORM",
+                  "Every query must remember the filters; one missed `where` leaks data; a database secret on Vercel"
+                ],
+                [
+                  "A FastAPI layer on Railway between app and database",
+                  "Central API for later write actions",
+                  "Another service and hop for read-only pages; Railway budget is for workers (ADR-023)"
+                ],
+                [
+                  "Open sign-ups with roles",
+                  "Easier to try",
+                  "Anyone could sign up; spend and synthetic data are not for the public"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Why this option wins",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The rule \"the demo shows real data only, and no spend\" is enforced by the database for every query, including ones not written yet, and the web tier holds no secret."
+            }
+          ]
+        },
+        {
+          "heading": "Trade-offs we accept",
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "level": 0,
+                  "text": "Policies with `exists` subqueries cost some query time; indexes were added on the join columns."
+                },
+                {
+                  "level": 0,
+                  "text": "Generated types must be regenerated (`npm run db:types`) after each migration; CI checks they match."
+                },
+                {
+                  "level": 0,
+                  "text": "A members list in SQL is managed by hand. That is fine for one owner and a few reviewers."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Revisit when",
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "level": 0,
+                  "text": "Write actions arrive (M5 draft approval): add narrow write policies or a server-side worker path."
+                },
+                {
+                  "level": 0,
+                  "text": "More than a handful of members, or per-project access, is needed."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": "035",
+      "title": "Redacted page images, published fail-closed",
+      "anchor": "adr-035-redacted-page-images-published-fail-closed",
+      "date": "2026-12-12",
+      "status": "Accepted",
+      "status_line": "Accepted",
+      "area": "Data",
+      "phase_area": "Data (M1, for the app)",
+      "sections": [
+        {
+          "heading": "Context",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The viewer shows the PDF page beside the extracted text, and citations highlight a span on both. The text in the database is already scrubbed of phone numbers and emails (620 replacements across the corpus). The page images would show the originals, since the PDFs are public bid documents that list contacts. Raw PDFs stay out of the repo and out of the app."
+            }
+          ]
+        },
+        {
+          "heading": "Decision",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "`ml/plumbline/data/page_images.py` renders every page with pypdfium2 (ADR-029) to WebP, quality 60:"
+            },
+            {
+              "type": "list",
+              "items": [
+                {
+                  "level": 0,
+                  "text": "1600px on the long edge, 3600px for drawings"
+                },
+                {
+                  "level": 0,
+                  "text": "grayscale unless the page has real colour (mean saturation above 12)"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "It finds each phone number and email with the same patterns as the text scrub. Its boxes come from:"
+            },
+            {
+              "type": "list",
+              "items": [
+                {
+                  "level": 0,
+                  "text": "the PDF's character boxes on text-layer pages"
+                },
+                {
+                  "level": 0,
+                  "text": "Tesseract word boxes on OCR pages"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Each box is painted over before saving."
+            },
+            {
+              "type": "list",
+              "items": [
+                {
+                  "level": 0,
+                  "text": "**Fail-closed:** a page's image is published only if the number of boxes painted is at least the number of scrubs recorded for that page (`pages.pii_redactions`). Otherwise the image is withheld and the viewer says so."
+                },
+                {
+                  "level": 0,
+                  "text": "**Highlights:** the same pass records `page_spans`: a character range plus boxes as fractions of the page, already rotated to how the page is displayed. Kinds now:"
+                },
+                {
+                  "level": 1,
+                  "text": "`section_heading`"
+                },
+                {
+                  "level": 1,
+                  "text": "`sheet_number` (the title-block occurrence)"
+                },
+                {
+                  "level": 1,
+                  "text": "`rfi_question` `chunk` is reserved for M2."
+                },
+                {
+                  "level": 0,
+                  "text": "Images go to a public Storage bucket (`page-images`), uploaded with the service key by the worker script, never by the app."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "First run: 2,962 pages rendered, 0 withheld, 620 boxes painted (equal to the 620 text scrubs). Spans:"
+            },
+            {
+              "type": "list",
+              "items": [
+                {
+                  "level": 0,
+                  "text": "section headings: 291 of 291"
+                },
+                {
+                  "level": 0,
+                  "text": "bid questions: 45 of 45"
+                },
+                {
+                  "level": 0,
+                  "text": "sheet numbers: 215 of 276. On the Anderson drawings, 3 of 51 sheet numbers are found, because they don't appear verbatim in the text layer."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "The images total 362 MB."
+            }
+          ]
+        },
+        {
+          "heading": "Alternatives considered",
+          "blocks": [
+            {
+              "type": "table",
+              "header": [
+                "Option",
+                "Why it was attractive",
+                "Why we did NOT choose it"
+              ],
+              "rows": [
+                [
+                  "Pre-rendered redacted WebP (chosen)",
+                  "Redaction is checked before anything is public; fast to load; no PDF in the browser",
+                  "362 MB of storage; re-render when redaction changes"
+                ],
+                [
+                  "PDF.js on the original PDFs",
+                  "Crisp vector pages; selectable text",
+                  "Serves unredacted PDFs; heavy client; would need the raw files hosted"
+                ],
+                [
+                  "Render on request in a worker",
+                  "No stored images",
+                  "A server on every page view; slow first paint; Railway budget"
+                ],
+                [
+                  "Text only, no images",
+                  "Nothing to redact",
+                  "Drawings are meaningless as text; citations can't point at the page"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Why this option wins",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "It's the only option where an image becomes public only after a count proves its redactions match the text scrub, and the page still looks like the document a PM knows."
+            }
+          ]
+        },
+        {
+          "heading": "Trade-offs we accept",
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "level": 0,
+                  "text": "362 MB counts against Supabase's free 1 GB storage."
+                },
+                {
+                  "level": 0,
+                  "text": "WebP at quality 60 softens fine drawing text; the long edge for drawings is larger to compensate."
+                },
+                {
+                  "level": 0,
+                  "text": "The count check proves no scrub was missed by position; it can't find contact details the text scrub itself never matched."
+                },
+                {
+                  "level": 0,
+                  "text": "Sheet-number highlights are missing where the title block isn't in the text layer."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Revisit when",
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "level": 0,
+                  "text": "M2 chunks need highlight boxes."
+                },
+                {
+                  "level": 0,
+                  "text": "Storage passes about 70% of the free tier."
+                },
+                {
+                  "level": 0,
+                  "text": "OCR improves the drawings' sheet-number recall."
+                }
+              ]
             }
           ]
         }

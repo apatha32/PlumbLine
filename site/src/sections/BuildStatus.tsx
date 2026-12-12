@@ -57,7 +57,15 @@ export function BuildStatus() {
               </a>
             </div>
           </div>
-          <p className="mt-4 text-xs text-mute">{buildStatus.note}</p>
+          <p className="mt-5 flex flex-wrap items-baseline gap-x-2 gap-y-1 border-t border-white/10 pt-4 text-sm">
+            <span className="font-medium">{buildStatus.app.label}</span>
+            <span className="text-mute">—</span>
+            <span className="text-accent">{buildStatus.app.state}</span>
+            <span className="basis-full text-xs text-mute sm:basis-auto sm:before:mr-2 sm:before:content-['·']">
+              {buildStatus.app.detail}
+            </span>
+          </p>
+          <p className="mt-3 text-xs text-mute">{buildStatus.note}</p>
         </div>
       </div>
     </section>

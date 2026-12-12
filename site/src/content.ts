@@ -249,6 +249,11 @@ export const buildStatus = {
   updated: 'Updated',
   cta: 'Build Dashboard',
   note: 'Counts from the real bid packages, regenerated from the repo.',
+  app: {
+    label: 'Product app',
+    state: 'in development',
+    detail: 'Inbox, spec and drawing viewer, and search on the real bid documents. The Live Demo opens when it deploys.',
+  },
 }
 
 export const footer = {
