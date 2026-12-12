@@ -9,6 +9,12 @@ on:
       - 'workers/**'
       - 'supabase/**'
       - 'scripts/**'
+      - 'web/**'
+      - 'design/**'
+      - 'docs/**'
+      - 'evals/**'
+      - 'DECISIONS.md'
+      - 'site/public/data/**'
       - 'pyproject.toml'
       - 'uv.lock'
       - '.github/workflows/ci.yml'
@@ -34,6 +40,8 @@ jobs:
       PLUMBLINE_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/plumbline_test
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the snapshot check reads commit history
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
@@ -43,5 +51,55 @@ jobs:
         run: uv run ruff check . && uv run ruff format --check .
       - name: Type-check
         run: uv run pyright
-      - name: Test (unit + migrations against a fresh database)
+      - name: Test (unit + migrations + row-level security against a fresh database)
         run: uv run pytest -q
+      - name: Dashboard snapshots match the repo
+        run: uv run python -m plumbline.report export --check
+
+  web:
+    # The product app (ADR-033) against a throwaway local Supabase with a labelled test fixture: CI has
+    # no access to the real bid documents. Keys come from `supabase status` and exist only in this run.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.121.0
+      - name: Start Supabase (migrations applied on start)
+        working-directory: .
+        run: supabase start
+      - name: Load the e2e fixture
+        run: psql -v ON_ERROR_STOP=1 postgresql://postgres:postgres@127.0.0.1:54322/postgres -f e2e/fixture.sql
+      - name: Local env
+        working-directory: .
+        run: |
+          supabase status -o json > /tmp/sb.json
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$(jq -r .API_URL /tmp/sb.json)"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$(jq -r .PUBLISHABLE_KEY /tmp/sb.json)"
+          } >> "$GITHUB_ENV"
+      - run: npm ci
+      - name: Generated database types match the migrations
+        run: |
+          npm run --silent db:types
+          git diff --exit-code lib/database.types.ts
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Smoke tests (desktop and mobile)
+        run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: web/test-results
+          retention-days: 7

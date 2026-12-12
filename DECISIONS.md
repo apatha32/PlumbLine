@@ -41,6 +41,7 @@ work lands. Until then, any threshold in them is a target we committed to in adv
 | [030](#adr-030-build-snapshots-as-committed-json-not-a-live-database-read) | Build snapshots as committed JSON, not a live database read | Accepted | Site |
 | [031](#adr-031-the-build-dashboard-lives-in-the-launch-site) | The Build Dashboard lives in the launch site | Accepted | Site |
 | [032](#adr-032-hand-built-charts-no-chart-library) | Hand-built charts, no chart library | Accepted | Site |
+| [033](#adr-033-product-app-shell-ahead-of-m2-m5) | Product app shell ahead of M2-M5 | Accepted | App |
 | [034](#adr-034-app-reads-through-rls-with-the-publishable-key-invited-members-only) | App reads through RLS with the publishable key, invited members only | Accepted | App |
 | [035](#adr-035-redacted-page-images-published-fail-closed) | Redacted page images, published fail-closed | Accepted | Data |
 
@@ -1332,6 +1333,73 @@ by construction (table views, labels, keyboard focus).
 
 ### Revisit when
 A chart needs axes over time, zoom, or more than three series.
+
+---
+
+## ADR-033: Product app shell ahead of M2-M5
+**Date:** 2026-12-12   **Status:** Accepted
+**Phase / Area:** App (M6, pulled forward)
+
+### Context
+The plan builds the app in M6, after the knowledge base (M2), the core models (M3), the schedule layer
+(M4) and the agent (M5). The progress dashboard (ADR-031) shows the build. It does not show the product a
+project manager would use. M1 already gives real material to work with:
+- 4 public State Parks bid packages: 20 documents, 2,962 pages, 291 spec sections, 276 sheets
+- 45 real bidder questions with official answers
+- a labelled synthetic RFI log for each project (ADR-025)
+
+### Decision
+Build the product app now in `web/` (Next.js App Router, TypeScript, Tailwind, Supabase), around the data
+we have. Every feature that depends on a later milestone has its place in the layout but shows a designed
+empty state naming its milestone ("Trade routing arrives in M3"). Nothing shows a placeholder prediction
+or a made-up number.
+
+**Live now (M1 data):**
+- project overview with real counts
+- document library with text-layer vs OCR, and data-quality issues inline
+- spec and drawing viewer: the page image beside its text, with highlights
+- RFI inbox and detail for the real bid questions
+- full-text search (Cmd+K)
+- a read-only public demo: real data only, no sign-in
+
+**Deferred, each shown as an empty state:**
+
+| Feature | Arrives in | What the app shows now |
+|---|---|---|
+| Hybrid retrieval (embeddings + BM25) | M2 | Full-text search behind the same interface |
+| Chunk-level citation highlights | M2 | Section-heading, sheet-number and question highlights |
+| Trade routing with conformal sets | M3 | Empty "Trade" column and panel |
+| Close-time prediction (survival) | M3 | Empty "Close time" column and panel |
+| Schedule view, RFI→activity links, Monte Carlo risk | M4 | Empty Gantt frame; why there's no real schedule |
+| Cited draft answers with human approval | M5 | Disabled "Draft answer" panel |
+| Model versions, metrics and drift monitoring | M3 / M7 | Empty states on Model health |
+| Construction-phase RFIs | Records requests | Bid questions only; synthetic logs behind a filter |
+| Any write action | M5 | None: the app is read-only |
+
+Hosting: Vercel (Hobby) for the app, Supabase for Postgres, Auth and Storage. Nothing is deployed until
+the owner approves; development and CI run the local Supabase stack.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| App shell now, empty states for later milestones (chosen) | Shows the real product early; forces the data model and citations to work end to end; each later milestone lands into a working UI | UI work before the models it will display; some layouts may change |
+| Keep the plan: app in M6 | Builds UI once, around finished models | Nothing a PM could use for weeks; integration problems found late |
+| Mock the later features with sample predictions | Looks finished | Breaks the rule against invented numbers; a reviewer can't tell real from staged |
+
+### Why this option wins
+It makes the citation path (question → section → page → highlight) real now, which every later
+milestone depends on, without claiming any model result that doesn't exist.
+
+### Trade-offs we accept
+- Front-end work now that M3-M5 may reshape.
+- Real "open questions" are 0: all 45 bid questions were answered in addenda. The inbox says so instead
+  of padding it.
+- M2 work for the viewer (chunk spans) is reserved in the schema (`page_spans.kind = 'chunk'`) but not
+  built.
+
+### Revisit when
+Each milestone lands: replace its empty state with the real feature. If real construction-phase RFI logs
+arrive, they join the inbox as real rows.
 
 ---
 
