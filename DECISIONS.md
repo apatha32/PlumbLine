@@ -38,6 +38,9 @@ work lands. Until then, any threshold in them is a target we committed to in adv
 | [026](#adr-026-postgres-jobs-table-with-skip-locked-as-the-work-queue) | Postgres `jobs` table with SKIP LOCKED as the work queue | Accepted | Infra |
 | [028](#adr-028-labelling-protocol-blind-overlap-first-sealed-pre-labels) | Labelling protocol: blind overlap first, sealed pre-labels | Accepted | Data |
 | [029](#adr-029-pypdfium2-for-pdf-text-and-rendering-not-pymupdf) | pypdfium2 for PDF text and rendering, not PyMuPDF | Accepted | Data |
+| [030](#adr-030-build-snapshots-as-committed-json-not-a-live-database-read) | Build snapshots as committed JSON, not a live database read | Accepted | Site |
+| [031](#adr-031-the-build-dashboard-lives-in-the-launch-site) | The Build Dashboard lives in the launch site | Accepted | Site |
+| [032](#adr-032-hand-built-charts-no-chart-library) | Hand-built charts, no chart library | Accepted | Site |
 
 Numbers 024 (embedding model, M2) and 027 (hybrid retrieval, M2) are reserved in
 [docs/PHASE2_PLAN.md](docs/PHASE2_PLAN.md) section 7. Each is written in the commit that implements it.
@@ -1201,3 +1204,129 @@ can't have been shaped by the model being judged.
 - M2 sources add items: extend the overlap set to 50, and add later items under the same guide.
 - A second human rater becomes available.
 - The RFI→activity link task starts (M4): its guide section is written and committed before labelling.
+
+---
+
+## ADR-030: Build snapshots as committed JSON, not a live database read
+**Date:** 2026-12-10   **Status:** Accepted
+**Phase / Area:** Site (M1)
+
+### Context
+The Build Dashboard and the launch page's status strip show progress: milestones, data quality, labels,
+evaluations, ADRs and recent commits. The site is a static GitHub Pages build (ADR-001). The repo is
+public. Some of the numbers live in the database, and the database also holds things that must never be
+public: LLM spend, synthetic rows mixed with real ones, page text that once contained phone numbers.
+
+### Decision
+A Python exporter (`plumbline.report export`) builds versioned JSON snapshots into `site/public/data/`
+**from committed files only**: the M1 data-quality report, the manifest, `docs/milestones.json`,
+`evals/`, the redaction audit, DECISIONS.md and git history. Each file carries `schema_version`,
+`generated_at` and the commit it was built from. The site imports them at build time.
+
+- `export --check` rebuilds the snapshots with the recorded commit and timestamp and fails if the content
+  differs, so a stale snapshot is caught instead of published.
+- Public-safety rules: counts, section numbers, short titles, document names and commit subjects only.
+  No document text, no spend. The output is scanned, and the export fails if a phone number or email
+  appears.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| Committed JSON snapshots (chosen) | Works on a static host; reviewable in a diff; CI can prove they match the repo; no keys in the browser | Numbers move only when someone runs the export and commits |
+| Live read from Supabase in the browser | Always current | Needs a public key and policies for a page that only reports progress; the database isn't hosted yet; a bad policy would leak spend or synthetic rows |
+| Build-time read from the database in CI | Current at each deploy | CI would need database credentials; the published numbers could no longer be traced to a commit |
+
+### Why this option wins
+Every number on the public page traces to a commit, and nothing on it needs a credential.
+
+### Trade-offs we accept
+- The dashboard is only as fresh as the last export. The `--check` step makes staleness visible rather
+  than silent.
+- Each snapshot commit records its parent commit, not itself (a file can't contain its own hash).
+
+### Revisit when
+The product app (ADR-033) is deployed and could serve the same figures from the database through RLS.
+
+---
+
+## ADR-031: The Build Dashboard lives in the launch site
+**Date:** 2026-12-10   **Status:** Accepted
+**Phase / Area:** Site (M1)
+
+### Context
+We needed a page showing build progress before the product exists. Two places could host it: the launch
+site (Vite, GitHub Pages) or the product app planned for M6 (Next.js, ADR-013).
+
+### Decision
+The Build Dashboard is a second page of the launch site, served at `<site>/dashboard/`. It shares the
+site's tokens and components and reads only the snapshots from ADR-030. The **product** app, the thing a
+project manager uses, is a separate package (`web/`, ADR-033) and does not show build progress.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| Second page in the launch site (chosen) | No new hosting; same look; deploys with the site | The site's bundle grows a little |
+| A page inside the product app | One place for everything | The app didn't exist yet; would mix "how the build is going" with "the product" |
+| A separate repo or host | Fully independent | Another deploy to maintain for one page |
+
+### Why this option wins
+It shipped with no new infrastructure, and it keeps the product app about the product.
+
+### Trade-offs we accept
+- Two front-end packages share design tokens (`design/tokens.css`) but not components: copying a small
+  component is cheaper than a shared package with two React copies.
+
+### Revisit when
+The product app is public and could carry a read-only "status" page itself.
+
+---
+
+## ADR-032: Hand-built charts, no chart library
+**Date:** 2026-12-10   **Status:** Accepted
+**Phase / Area:** Site (M1)
+
+### Context
+The dashboard's charts are simple: horizontal bars, stacked bars, meters and counts, all small. The
+launch page is tuned for speed (Lighthouse 100 on desktop, ADR-018). A charting library would add weight
+for marks we can draw with a few `div`s.
+
+### Decision
+Charts are HTML elements styled with the site's tokens (`site/src/components/Charts.tsx`):
+- thin bars with a rounded data end
+- 2px gaps between touching marks
+- text in text colours, never the series colour
+- a legend for two or more series
+- a hover/focus tooltip on every mark
+- a table view for every chart
+
+Three series colours are used on the ink surface: paper (`#e6e3dc`), accent (`#ff6a13`) and a mute gray
+(`#6b6b70`). We ran them through the dataviz palette validator in dark mode against `#0b0b0c`:
+
+| Check | Result |
+|---|---|
+| Colour-blind separation (worst adjacent pair) | PASS: gray vs accent, ΔE 15.6 (protan), 26.3 (tritan) |
+| Normal-vision floor | PASS: ΔE 26.6 |
+| Contrast against the surface | PASS: all three at or above 3:1 |
+| Lightness band | FAIL: paper (0.92) and accent (0.70) sit outside the band |
+| Chroma floor | FAIL: paper and gray read as neutrals |
+
+The two failures come from choosing neutrals on purpose, so the one accent stands out (ADR-019). Because
+of them, colour is never the only cue: every chart has a legend or direct labels, and a table.
+
+### Alternatives considered
+| Option | Why it was attractive | Why we did NOT choose it |
+|---|---|---|
+| Hand-built HTML marks (chosen) | No dependency; full control over tokens, motion and accessibility; tiny | We own tooltip and keyboard code |
+| Recharts / Chart.js | Fast to build; axes and tooltips included | Adds tens of KB for bars; SVG/canvas output is harder to make accessible and to theme with our tokens |
+| A categorical palette that passes every check | Clean validator result | Several saturated hues would fight the single-accent design |
+
+### Why this option wins
+The charts are simple enough that a library would cost more than it saves, and the result is accessible
+by construction (table views, labels, keyboard focus).
+
+### Trade-offs we accept
+- Two validator checks fail by design; colour can never carry identity alone.
+- Line charts or dense time series would need real work; we have none yet.
+
+### Revisit when
+A chart needs axes over time, zoom, or more than three series.
