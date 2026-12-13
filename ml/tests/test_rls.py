@@ -105,6 +105,13 @@ def test_the_demo_never_sees_synthetic_rows_even_when_asked(seeded: psycopg.Conn
         "delete from pages",
         "truncate rfis cascade",
         "select * from claim_job('web')",
+        # The only route to a Claude call is a worker picking up a job; the demo can't queue, finish or
+        # record one.
+        "insert into jobs (kind) values ('draft_answer')",
+        "select finish_job(1, null)",
+        "insert into llm_calls (model, purpose, status, cost_usd, reserved_usd)"
+        " values ('claude-opus-5-5', 'x', 'completed', 0, 0)",
+        "update llm_calls set cost_usd = 0",
     ],
 )
 @pytest.mark.parametrize(("role", "email"), [("anon", None), ("authenticated", MEMBER)])
@@ -131,3 +138,26 @@ def test_search_scope_and_rls_together(seeded: psycopg.Connection):
     # Exact section numbers rank first.
     top = as_role(seeded, "anon", None, "select label from search_kb('22 14 26')")
     assert top[0]["label"] == "22 14 26"
+
+
+# Functions the app's roles may run. Every other function (job queue, budget, anything added later)
+# must be closed to them: a new function is executable by PUBLIC by default, so this list fails loudly.
+READ_ONLY_FUNCTIONS = {
+    "private.can_see(p_is_synthetic boolean)",
+    "private.is_member()",
+    "public.search_kb(q text, p_project uuid, p_scope text, p_limit integer)",
+    "public.viewer_is_member()",
+}
+
+
+@pytest.mark.parametrize("role", ["anon", "authenticated"])
+def test_the_app_roles_can_run_only_the_read_only_functions(seeded: psycopg.Connection, role: str):
+    rows = seeded.execute(
+        "select n.nspname || '.' || p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')' as f"
+        " from pg_proc p join pg_namespace n on n.oid = p.pronamespace"
+        " where n.nspname in ('public', 'private')"
+        " and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')"
+        " and has_function_privilege(%s, p.oid, 'execute')",
+        (role,),
+    ).fetchall()
+    assert {r["f"] for r in rows} == READ_ONLY_FUNCTIONS  # type: ignore[index]
