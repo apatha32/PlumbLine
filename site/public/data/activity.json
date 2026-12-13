@@ -1,13 +1,31 @@
 {
   "meta": {
     "schema_version": 1,
-    "generated_at": "2026-12-12T23:37:16+00:00",
-    "commit": "5e49c7c46d326c8b63098e796d684662edb418c3"
+    "generated_at": "2026-12-13T00:22:10+00:00",
+    "commit": "3a834f472bf165f87dd6bf5316be80f90602f402"
   },
   "groups": [
     {
       "milestone": "M1",
       "commits": [
+        {
+          "sha": "3a834f4",
+          "date": "2026-12-12",
+          "subject": "Demo-mode safety tests: no writes, no spend, no route to an LLM call",
+          "href": "https://github.com/apatha32/PlumbLine/commit/3a834f472bf165f87dd6bf5316be80f90602f402"
+        },
+        {
+          "sha": "43daa53",
+          "date": "2026-12-12",
+          "subject": "App takes the launch page's look; sign-in link waits for the final step",
+          "href": "https://github.com/apatha32/PlumbLine/commit/43daa5384a7fe54eda6998d859b24fc13ebdfa30"
+        },
+        {
+          "sha": "6d2897e",
+          "date": "2026-12-12",
+          "subject": "Launch page: \"Product app — in development\"; M6 in progress; snapshots",
+          "href": "https://github.com/apatha32/PlumbLine/commit/6d2897ec93f44ff3613f222fbe12827ef103a1d2"
+        },
         {
           "sha": "5e49c7c",
           "date": "2026-12-12",
