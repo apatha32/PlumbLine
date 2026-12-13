@@ -11,7 +11,7 @@ export const metadata = { title: 'Specs & drawings' }
 export default function ViewerIndex(props: PageProps<'/p/[projectId]/viewer'>) {
   return (
     <>
-      <PageHeader eyebrow="Spec & drawing viewer" title="Specs & drawings">
+      <PageHeader index="03" eyebrow="Spec & drawing viewer" sheet="S-301" title="Specs & drawings.">
         Browse the spec book by CSI division and section, or the drawing set by sheet. Every entry opens the page with
         its heading or sheet number highlighted.
       </PageHeader>
@@ -54,7 +54,7 @@ async function Specs({ projectId }: { projectId: string }) {
   return (
     <div className="columns-1 gap-4 lg:columns-2">
       {tree.map(({ division, sections }) => (
-        <details key={division} open={tree.length <= 6} className="enter mb-4 break-inside-avoid rounded-xl border border-border bg-surface">
+        <details key={division} open={tree.length <= 6} className="enter mb-4 break-inside-avoid sheet rounded-2xl">
           <summary className="flex cursor-pointer list-none items-baseline gap-3 px-4 py-2.5">
             <span className="font-mono text-sm text-accent-fg">{division}</span>
             <span className="flex-1 text-sm font-semibold">{DIVISIONS[division] ?? `Division ${division}`}</span>
@@ -89,7 +89,7 @@ async function Drawings({ projectId }: { projectId: string }) {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       {groups.map(({ discipline, sheets }) => (
-        <section key={discipline} className="enter rounded-xl border border-border bg-surface">
+        <section key={discipline} className="enter sheet rounded-2xl">
           <h2 className="flex items-baseline justify-between border-b border-border px-4 py-2.5 text-sm font-semibold capitalize">
             {discipline === 'unresolved' ? 'No readable sheet number' : discipline}
             <span className="text-xs font-normal normal-case text-fg-mute">{plural(sheets.length, 'sheet')}</span>

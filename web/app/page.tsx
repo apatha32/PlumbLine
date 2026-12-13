@@ -1,14 +1,14 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { ModelStatus } from '@/components/ModelStatus'
-import { PageHeader, Skeleton, SyntheticBadge } from '@/components/ui'
+import { PageHeader, Skeleton, SyntheticBadge, cx } from '@/components/ui'
 import { listProjects, projectCode, projectTitle } from '@/lib/data'
 import { num } from '@/lib/format'
 
 export default function Home() {
   return (
     <>
-      <PageHeader eyebrow="Projects" title="Pick a project">
+      <PageHeader index="00" eyebrow="Projects" sheet="A-000 · Index" title="Pick a project.">
         Four real public bid packages from Washington State Parks, read page by page. Predictions arrive milestone by
         milestone; until then each one shows when it lands.
       </PageHeader>
@@ -25,22 +25,41 @@ export default function Home() {
 async function Projects() {
   const projects = await listProjects()
   return (
-    <ul className="grid gap-3 md:grid-cols-2">
-      {projects.map((p) => (
+    <ul className="grid gap-4 md:grid-cols-2">
+      {projects.map((p, i) => (
         <li key={p.id} className="enter">
           <Link
             href={`/p/${p.id}`}
-            className="block h-full rounded-xl border border-border bg-surface p-4 transition-colors duration-150 hover:border-border-strong"
+            className={cx(
+              'sheet group flex h-full flex-col rounded-2xl p-5 transition-shadow duration-150 hover:shadow-[inset_0_0_0_1px_var(--border-strong)]',
+              !p.is_synthetic && 'rim',
+            )}
           >
-            <p className="flex items-center gap-2 font-mono text-xs text-fg-mute">
-              {projectCode(p.name) ?? 'Demo'} {p.is_synthetic && <SyntheticBadge />}
+            <p className="label flex items-center gap-2 text-fg-mute">
+              <span className="tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+              <span className="text-accent-fg">{projectCode(p.name) ?? 'Demo'}</span>
+              {p.is_synthetic && <SyntheticBadge />}
+              <span aria-hidden className="ml-auto transition-transform duration-200 group-hover:translate-x-0.5">
+                →
+              </span>
             </p>
-            <h2 className="mt-1 font-semibold">{projectTitle(p.name)}</h2>
+            <h2 className="mt-3 mb-5 text-lg leading-snug font-semibold tracking-tight">{projectTitle(p.name)}</h2>
             {p.stats && (
-              <p className="mt-3 text-sm text-fg-mute">
-                {num(p.stats.documents)} documents · {num(p.stats.pages)} pages · {num(p.stats.sections)} sections ·{' '}
-                {num(p.stats.questions)} questions
-              </p>
+              <dl className="mt-auto grid grid-cols-4 gap-2 border-t border-border pt-4">
+                {(
+                  [
+                    ['Documents', p.stats.documents],
+                    ['Pages', p.stats.pages],
+                    ['Sections', p.stats.sections],
+                    ['Questions', p.stats.questions],
+                  ] as const
+                ).map(([label, value]) => (
+                  <div key={label} className="min-w-0">
+                    <dt className="label truncate text-[0.625rem] text-fg-mute">{label}</dt>
+                    <dd className="mt-1 text-xl font-semibold tracking-tight tabular-nums">{num(value)}</dd>
+                  </div>
+                ))}
+              </dl>
             )}
           </Link>
         </li>
@@ -51,9 +70,9 @@ async function Projects() {
 
 function ProjectsSkeleton() {
   return (
-    <div className="grid gap-3 md:grid-cols-2">
+    <div className="grid gap-4 md:grid-cols-2">
       {Array.from({ length: 4 }, (_, i) => (
-        <Skeleton key={i} className="h-28" />
+        <Skeleton key={i} className="h-44 rounded-2xl" />
       ))}
     </div>
   )

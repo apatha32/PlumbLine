@@ -32,7 +32,7 @@ export function InboxControls() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q])
 
-  const field = 'h-9 rounded-md border border-border bg-surface px-2.5 text-sm'
+  const field = 'h-10 rounded-xl border border-border-strong bg-surface px-3 text-sm'
   return (
     <div className={cx('mb-3 flex flex-wrap items-end gap-2', pending && 'opacity-70')}>
       <label className="flex min-w-48 flex-1 flex-col gap-1">

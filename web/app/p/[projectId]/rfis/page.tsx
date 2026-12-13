@@ -13,7 +13,7 @@ type Props = PageProps<'/p/[projectId]/rfis'>
 export default function InboxPage(props: Props) {
   return (
     <>
-      <PageHeader eyebrow="RFI inbox" title="Questions">
+      <PageHeader index="04" eyebrow="RFI inbox" sheet="R-401" title="Questions.">
         Real projects hold bidder questions answered in published addenda. Construction-phase RFIs come from
         labelled synthetic logs until real logs arrive. Prediction columns are here now and fill in as their models
         ship.
@@ -57,7 +57,7 @@ async function Inbox({ params, searchParams }: Props) {
           {filtered ? 'Try fewer words or clear the status filter.' : null}
         </Empty>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-border bg-surface">
+        <div className="overflow-x-auto sheet rounded-2xl">
           <table className="w-full min-w-[64rem] text-left text-sm">
             <caption className="sr-only">Questions in this project. Press j and k to move between rows.</caption>
             <thead className="border-b border-border text-xs text-fg-mute">

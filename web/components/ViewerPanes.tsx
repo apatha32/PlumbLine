@@ -72,7 +72,7 @@ export function ViewerPanes({
         {tabBtn('text', 'Text')}
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
-        <section aria-label="Page image" className={cx('min-w-0 rounded-xl border border-border bg-surface', tab !== 'page' && 'hidden lg:block')}>
+        <section aria-label="Page image" className={cx('min-w-0 sheet rounded-2xl', tab !== 'page' && 'hidden lg:block')}>
           <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2 text-xs text-fg-mute">
             <span>{imageNote}</span>
             {image && (
@@ -110,7 +110,7 @@ export function ViewerPanes({
             )}
           </div>
         </section>
-        <section aria-label="Extracted text" className={cx('min-w-0 rounded-xl border border-border bg-surface', tab !== 'text' && 'hidden lg:block')}>
+        <section aria-label="Extracted text" className={cx('min-w-0 sheet rounded-2xl', tab !== 'text' && 'hidden lg:block')}>
           {text && <div ref={textBox} className="h-[calc(70vh+2.5rem)] overflow-auto">{text}</div>}
         </section>
       </div>

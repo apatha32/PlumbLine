@@ -49,9 +49,9 @@ export function SidebarNav({ projects, member }: { projects: P[]; member: boolea
 
   const nav = (
     <nav aria-label="Main" className="flex h-full flex-col gap-5 px-3 py-4">
-      <Link href="/" className="flex items-center gap-2 rounded-md px-2 text-[0.95rem] font-semibold tracking-tight">
-        <Mark /> Plumbline
-        <span className="label ml-auto rounded border border-border-strong px-1 text-[0.5625rem] text-fg-mute">Beta</span>
+      <Link href="/" className="flex items-center gap-2.5 rounded-md px-2 pt-1 text-base font-semibold tracking-tight">
+        <Mark className="size-7" /> Plumbline
+        <span className="label ml-auto rounded-full border border-dashed border-accent-fg px-1.5 text-[0.5625rem] text-accent-fg">Beta</span>
       </Link>
       <ProjectSwitcher projects={projects} current={current} member={member} />
       {current && (
@@ -65,8 +65,10 @@ export function SidebarNav({ projects, member }: { projects: P[]; member: boolea
                   href={href}
                   aria-current={active ? 'page' : undefined}
                   className={cx(
-                    'flex items-center justify-between rounded-md px-2 py-1.5 text-sm transition-colors duration-150',
-                    active ? 'bg-surface-2 font-medium text-fg' : 'text-fg-mute hover:bg-surface-2 hover:text-fg',
+                    'relative flex items-center justify-between rounded-lg px-2.5 py-1.5 text-sm transition-colors duration-150',
+                    active
+                      ? 'bg-surface-2 font-medium text-fg before:absolute before:inset-y-1.5 before:-left-3 before:w-0.5 before:rounded-full before:bg-accent'
+                      : 'text-fg-mute hover:bg-surface-2 hover:text-fg',
                   )}
                 >
                   {item.label}
@@ -85,8 +87,10 @@ export function SidebarNav({ projects, member }: { projects: P[]; member: boolea
             href="/health"
             aria-current={path === '/health' ? 'page' : undefined}
             className={cx(
-              'flex items-center justify-between rounded-md px-2 py-1.5 text-sm transition-colors duration-150',
-              path === '/health' ? 'bg-surface-2 font-medium' : 'text-fg-mute hover:bg-surface-2 hover:text-fg',
+              'relative flex items-center justify-between rounded-lg px-2.5 py-1.5 text-sm transition-colors duration-150',
+              path === '/health'
+                ? 'bg-surface-2 font-medium before:absolute before:inset-y-1.5 before:-left-3 before:w-0.5 before:rounded-full before:bg-accent'
+                : 'text-fg-mute hover:bg-surface-2 hover:text-fg',
             )}
           >
             Model health
@@ -104,7 +108,7 @@ export function SidebarNav({ projects, member }: { projects: P[]; member: boolea
 
   return (
     <>
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 overflow-y-auto border-r border-border bg-surface lg:block">{nav}</aside>
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 overflow-y-auto border-r border-border bg-surface/80 lg:block">{nav}</aside>
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
           <button type="button" aria-label="Close navigation" className="absolute inset-0 bg-ink/50" onClick={() => setOpen(false)} />
@@ -139,7 +143,7 @@ function ProjectSwitcher({ projects, current, member }: { projects: P[]; current
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
-        className="w-full rounded-lg border border-border bg-bg px-2.5 py-2 text-left transition-colors duration-150 hover:border-border-strong"
+        className="sheet w-full rounded-xl px-3 py-2.5 text-left transition-shadow duration-150 hover:shadow-[inset_0_0_0_1px_var(--border-strong)]"
       >
         <span className="label flex items-center gap-1.5 text-fg-mute">
           Project {active?.synthetic && <SyntheticBadge />}
@@ -150,7 +154,7 @@ function ProjectSwitcher({ projects, current, member }: { projects: P[]; current
         </span>
       </button>
       {open && (
-        <ul id={id} className="glass enter absolute inset-x-0 top-full z-30 mt-1 max-h-80 overflow-y-auto rounded-lg p-1">
+        <ul id={id} className="glass enter absolute inset-x-0 top-full z-30 mt-1.5 max-h-80 overflow-y-auto rounded-xl p-1.5">
           {projects.map((p) => (
             <li key={p.id}>
               <Link

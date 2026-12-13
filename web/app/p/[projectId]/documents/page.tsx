@@ -10,7 +10,7 @@ export const metadata = { title: 'Documents' }
 export default function DocumentsPage({ params }: PageProps<'/p/[projectId]/documents'>) {
   return (
     <>
-      <PageHeader eyebrow="Document library" title="Documents">
+      <PageHeader index="02" eyebrow="Document library" sheet="D-201" title="Documents.">
         Every document with its pages, where each page’s text came from, and the problems found in it. Text comes from
         the PDF’s own text layer when it has a usable one; otherwise the page is OCR’d with Tesseract.
       </PageHeader>
@@ -41,7 +41,7 @@ async function Documents({ params }: { params: Promise<{ projectId: string }> })
         {docs.length} documents · {num(docs.reduce((a, d) => a + (d.stats?.pages ?? 0), 0))} pages ·{' '}
         {issuesTotal ? `${issuesTotal} data-quality issues flagged below` : 'no data-quality issues'}
       </p>
-      <div className="overflow-x-auto rounded-xl border border-border bg-surface">
+      <div className="overflow-x-auto sheet rounded-2xl">
         <table className="w-full min-w-[52rem] text-left text-sm">
           <caption className="sr-only">Documents in this project, with text sources and data-quality issues</caption>
           <thead className="border-b border-border text-xs text-fg-mute">

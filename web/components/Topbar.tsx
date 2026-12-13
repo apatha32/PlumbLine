@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { Suspense } from 'react'
 import { getViewer } from '@/lib/viewer'
 import { MenuButton, ScopeSwitch, SearchButton, ThemeToggle } from './controls'
@@ -7,16 +6,19 @@ import { Skeleton } from './ui'
 export function Topbar() {
   return (
     <>
-      <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-bg px-3 md:px-6">
-        <MenuButton />
-        <SearchButton />
-        <div className="ml-auto flex items-center gap-2">
-          <Suspense fallback={<Skeleton className="h-8 w-48" />}>
-            <ViewerControls />
-          </Suspense>
-          <ThemeToggle />
-        </div>
-      </header>
+      {/* A floating pill, like the launch page's nav. */}
+      <div className="sticky top-0 z-20 px-3 pt-3 md:px-6">
+        <header className="glass flex h-14 items-center gap-2 rounded-full px-2.5">
+          <MenuButton />
+          <SearchButton />
+          <div className="ml-auto flex items-center gap-2">
+            <Suspense fallback={<Skeleton className="h-9 w-40 rounded-full" />}>
+              <ViewerControls />
+            </Suspense>
+            <ThemeToggle />
+          </div>
+        </header>
+      </div>
       <Suspense>
         <DemoBanner />
       </Suspense>
@@ -34,15 +36,11 @@ async function ViewerControls() {
           <span className="hidden max-w-40 truncate text-xs text-fg-mute lg:inline" title={viewer.email}>
             {viewer.email}
           </span>
-          <button type="submit" className="h-8 rounded-md border border-border px-2.5 text-sm hover:border-border-strong">
+          <button type="submit" className="h-9 rounded-full bg-paper px-4 text-sm font-medium text-ink hover:bg-white">
             Sign out
           </button>
         </form>
-      ) : (
-        <Link href="/login" className="flex h-8 items-center rounded-md border border-border px-2.5 text-sm hover:border-border-strong">
-          Sign in
-        </Link>
-      )}
+      ) : null}
     </>
   )
 }
@@ -51,9 +49,12 @@ async function DemoBanner() {
   const viewer = await getViewer()
   if (viewer.email) return null
   return (
-    <p className="border-b border-border bg-surface px-4 py-1.5 text-center text-xs text-fg-mute md:px-6">
-      <strong className="font-medium text-fg">Public demo</strong> · real public bid documents, read-only. No
-      synthetic data, no spend figures, no AI calls.
+    <p className="mx-3 mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-xs text-fg-mute md:mx-6">
+      <span className="label inline-flex items-center gap-1.5 rounded-full border border-dashed border-accent-fg px-2 py-0.5 text-[0.625rem] text-accent-fg">
+        <span aria-hidden className="size-1.5 rounded-full bg-accent" />
+        Public demo
+      </span>
+      Real public bid documents, read-only. No synthetic data, no spend figures, no AI calls.
     </p>
   )
 }

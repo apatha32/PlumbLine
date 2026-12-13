@@ -7,7 +7,7 @@ export function LoginForm() {
   const [state, action, pending] = useActionState<LoginState, FormData>(sendLink, { status: 'idle' })
   if (state.status === 'sent')
     return (
-      <p role="status" className="rounded-lg border border-border bg-surface px-4 py-3 text-sm">
+      <p role="status" className="sheet rounded-2xl px-4 py-3 text-sm">
         If that email belongs to a member, a sign-in link is on its way. It works once and expires in an hour.
       </p>
     )
@@ -21,7 +21,7 @@ export function LoginForm() {
           required
           autoComplete="email"
           defaultValue={state.email}
-          className="mt-1 h-10 w-full rounded-md border border-border bg-surface px-3"
+          className="mt-1 h-11 w-full rounded-xl border border-border-strong bg-surface px-3.5"
           aria-describedby={state.status === 'error' ? 'login-error' : undefined}
         />
       </label>

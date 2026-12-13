@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import { ModelStatus } from '@/components/ModelStatus'
-import { Card, CardHeader, PageHeader, Skeleton, SyntheticBadge, TextLink } from '@/components/ui'
+import { Card, CardHeader, PageHeader, Skeleton, SyntheticBadge, TextLink, cx } from '@/components/ui'
 import { getProject, latestIssues, listRfis, projectCode, projectTitle } from '@/lib/data'
 import { num, plural } from '@/lib/format'
 
@@ -56,6 +56,8 @@ async function Overview({ params }: { params: Promise<{ projectId: string }> }) 
   return (
     <>
       <PageHeader
+        index="01"
+        sheet="A-101 · Overview"
         eyebrow={
           <>
             {code ?? 'Demo'} {project.is_synthetic && <SyntheticBadge />}
@@ -69,23 +71,31 @@ async function Overview({ params }: { params: Promise<{ projectId: string }> }) 
           : 'Public bid package: spec book, drawing set, addenda and bid results.'}
       </PageHeader>
 
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {tiles.map((t) => (
-          <li key={t.label}>
-            <Link href={t.href} className="enter block h-full rounded-xl border border-border bg-surface p-4 transition-colors duration-150 hover:border-border-strong">
-              <p className="text-xs text-fg-mute">{t.label}</p>
-              <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">{t.value}</p>
-              <p className="mt-1 text-xs leading-snug text-fg-mute">{t.note}</p>
+      <ul className="sheet grid grid-cols-2 overflow-hidden rounded-2xl lg:grid-cols-4">
+        {tiles.map((t, i) => (
+          <li
+            key={t.label}
+            className={cx('border-border', i % 2 === 1 && 'border-l', i >= 2 && 'border-t lg:border-t-0', i === 2 && 'lg:border-l')}
+          >
+            <Link href={t.href} className="enter group block h-full p-5 transition-colors duration-150 hover:bg-surface-2/60 md:p-6">
+              <p className="label flex items-center justify-between gap-2 text-fg-mute">
+                {t.label}
+                <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5">
+                  →
+                </span>
+              </p>
+              <p className="display mt-3 text-4xl tabular-nums md:text-5xl">{t.value}</p>
+              <p className="mt-2 text-xs leading-snug text-fg-mute">{t.note}</p>
             </Link>
           </li>
         ))}
       </ul>
 
-      <div className="mt-6">
+      <div className="mt-8">
         <ModelStatus compact />
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-5">
+      <div className="mt-8 grid gap-4 lg:grid-cols-5">
         <Card className="lg:col-span-3">
           <CardHeader title="Questions" action={<TextLink href={`${base}/rfis`} className="text-xs">Open inbox</TextLink>} />
           {rfis.length ? (

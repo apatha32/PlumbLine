@@ -64,16 +64,20 @@ async function Viewer({ params, searchParams }: Props) {
   return (
     <>
       <header className="mb-4">
-        <nav aria-label="Breadcrumb" className="label flex flex-wrap items-center gap-1.5 text-fg-mute">
-          <Link href={`/p/${projectId}/documents`} className="hover:text-fg">
-            Documents
-          </Link>
-          <span aria-hidden>/</span>
-          <span>{DOC_KIND[document.kind] ?? document.kind}</span>
-          {document.is_synthetic && <SyntheticBadge />}
-        </nav>
-        <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="min-w-0 text-xl font-semibold tracking-tight">{document.title}</h1>
+        <div className="label flex items-center gap-3 text-fg-mute">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5">
+            <Link href={`/p/${projectId}/documents`} className="hover:text-fg">
+              Documents
+            </Link>
+            <span aria-hidden>/</span>
+            <span className="text-fg">{DOC_KIND[document.kind] ?? document.kind}</span>
+            {document.is_synthetic && <SyntheticBadge />}
+          </nav>
+          <span aria-hidden className="h-px min-w-6 flex-1 bg-border-strong" />
+          <span aria-hidden className="tabular-nums">S-302 · p. {pageNo}</span>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="display min-w-0 text-2xl md:text-3xl">{document.title}</h1>
           <PageNav pageNo={pageNo} pageCount={pageCount} prevHref={prevHref} nextHref={nextHref} jumpBase={`/p/${projectId}/viewer/${documentId}`} />
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">

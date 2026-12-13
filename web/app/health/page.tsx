@@ -18,7 +18,7 @@ export default function HealthPage() {
   const chosen = (ocr?.result as { chosen?: string } | null)?.chosen
   return (
     <>
-      <PageHeader eyebrow="Model health" title="Models, metrics and spend">
+      <PageHeader index="06" eyebrow="Model health" sheet="M-601" title="Models, metrics and spend.">
         What is deployed, how it measures against its baseline, and what it costs. Every metric is named before it is
         measured; until a run produces a number, it says so.
       </PageHeader>
@@ -42,7 +42,7 @@ export default function HealthPage() {
       <h2 className="mt-8 mb-3 text-sm font-semibold">Metrics</h2>
       <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {evals.metrics.map((m) => (
-          <li key={m.id} className="enter rounded-xl border border-border bg-surface p-4">
+          <li key={m.id} className="enter sheet rounded-2xl p-4">
             <div className="flex items-start justify-between gap-2">
               <h3 className="text-sm font-semibold leading-snug">{m.name}</h3>
               <MilestoneTag milestone={m.milestone} />

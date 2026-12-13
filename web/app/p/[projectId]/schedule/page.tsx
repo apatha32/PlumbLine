@@ -8,7 +8,7 @@ export const metadata = { title: 'Schedule' }
 export default function SchedulePage({ params }: PageProps<'/p/[projectId]/schedule'>) {
   return (
     <>
-      <PageHeader eyebrow={<>Schedule <MilestoneTag milestone="M4" /></>} title="Schedule">
+      <PageHeader index="05" eyebrow={<>Schedule <MilestoneTag milestone="M4" /></>} sheet="P-501" title="Schedule.">
         Activities on a timeline, with the RFIs that block them and the chance each one slips. The layout is ready;
         the schedule layer arrives in M4.
       </PageHeader>
@@ -26,7 +26,7 @@ async function Schedule({ params }: { params: Promise<{ projectId: string }> }) 
   const project = await getProject(projectId)
   if (!project) notFound()
   return (
-    <section aria-labelledby="gantt-empty" className="relative overflow-hidden rounded-xl border border-border bg-surface">
+    <section aria-labelledby="gantt-empty" className="relative overflow-hidden sheet rounded-2xl">
       {/* The empty Gantt frame: lanes and a time axis with no bars. Lane names are generic placeholders, not activities. */}
       <div aria-hidden className="grid grid-cols-[10rem_1fr] text-xs text-fg-mute opacity-60">
         <div className="border-r border-b border-border px-3 py-2">Activity</div>
